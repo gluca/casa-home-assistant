@@ -1,50 +1,46 @@
 # Plancia: Camera Gioele  (/camera-gioele)
 
-views:
-- icon: mdi:home-circle
-  path: camera-gioele-main
-  type: panel
-  title: Camera di Gioele
-  theme: Caule Black Aqua
-  visible:
-  - user: 1e56b8da50284d04966109f1cd33aa8c
-  - user: 70b6a1872c5a478686a977c5f828bdab
-  - user: 7ebf2993a6994694947f85add8c0c6ac
-  - user: d3c8194f462547319c829df111dd60ea
-  - user: 653d0e1762b34cffbad6e7afd617cd1c
-  - user: 73e9fd0770694f3ebb38aff64ce6d5eb
-  cards:
-  - square: false
-    type: grid
-    cards:
-    - graph: none
-      type: sensor
-      entity: sensor.sensore_camera_di_gioele_temperatura
-      detail: 1
-      name: ' '
-    - type: horizontal-stack
-      cards:
-      - type: light
-        entity: light.plafoniera_mansarda
-      - type: thermostat
-        entity: climate.valvola_mansarda
-        name: ' '
-    - type: horizontal-stack
-      cards:
-      - type: entities
-        show_header_toggle: false
-        state_color: true
-        entities:
-        - entity: cover.serranda_gioele
-          state_color: true
-          icon: mdi:window-shutter
-      - type: entities
-        show_header_toggle: false
-        state_color: true
-        entities:
-        - entity: cover.finestra_gioele_cover
-          state_color: true
-          icon: mdi:window-closed
-      title: ' '
-    columns: 1
 title: Camera Gioele
+views:
+- title: Camera Gioele
+  path: pannello
+  type: panel
+  cards:
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+    - type: tile
+      entity: light.plafoniera_mansarda
+      name: Plafoniera
+      vertical: true
+    - type: tile
+      entity: light.mansarda_centro_light
+      name: Centro
+      vertical: true
+    - type: tile
+      entity: light.mansarda_sx_light_3
+      name: Sinistra
+      vertical: true
+    - type: tile
+      entity: light.mansarda_dx_light
+      name: Destra
+      vertical: true
+    - type: tile
+      entity: cover.serranda_gioele
+      name: Serranda
+      vertical: true
+      features:
+      - type: cover-open-close
+    - type: tile
+      entity: cover.finestra_gioele_cover
+      name: Finestra
+      vertical: true
+      features:
+      - type: cover-open-close
+    - type: tile
+      entity: sensor.sensore_camera_di_gioele_temperatura
+      name: Temperatura
+    - type: tile
+      entity: media_player.echo_dot_gioele
+      name: Echo Dot
