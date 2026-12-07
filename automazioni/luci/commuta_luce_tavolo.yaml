@@ -1,0 +1,22 @@
+# Commuta Luce Tavolo
+# Entità: automation.commuta_luce_tavolo
+# Legenda degli ID usati sotto:
+#   dispositivo 607f6ded48984b722afd457444a4ae24 = Interruttore Pergole
+
+id: '1764932521457'
+alias: Commuta Luce Tavolo
+description: ''
+triggers:
+- device_id: 607f6ded48984b722afd457444a4ae24
+  domain: zha
+  type: remote_button_double_press
+  subtype: button
+  trigger: device
+conditions: []
+actions:
+- action: light.toggle
+  metadata: {}
+  data: {}
+  target:
+    entity_id: light.tavolo_giardino
+mode: single

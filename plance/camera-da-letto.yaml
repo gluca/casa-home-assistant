@@ -1,0 +1,167 @@
+# Plancia: camera da letto  (/camera-da-letto)
+
+views:
+- icon: mdi:lightbulb-group-outline
+  theme: Caule Black Aqua
+  title: Camera Gianluca
+  type: sections
+  visible:
+  - user: 1e56b8da50284d04966109f1cd33aa8c
+  - user: 70b6a1872c5a478686a977c5f828bdab
+  badges: []
+  cards: []
+  max_columns: 4
+  dense_section_placement: true
+  sections:
+  - type: grid
+    cards:
+    - square: false
+      type: grid
+      cards:
+      - square: false
+        type: grid
+        columns: 2
+        cards:
+        - type: light
+          entity: light.plafoniera_camera_light
+          icon: mdi:floor-lamp
+          name: ' '
+        - type: button
+          tap_action:
+            action: toggle
+          entity: light.led_light
+          show_name: false
+          show_icon: true
+        - type: button
+          tap_action:
+            action: toggle
+          entity: light.cabina_armadio_outlet
+          show_state: false
+          icon: mdi:lightbulb-fluorescent-tube-outline
+          show_name: false
+          show_icon: true
+        - type: light
+          entity: light.studio_2
+          name: ' '
+      - type: thermostat
+        entity: climate.valvola_camera_da_letto
+        name: ' '
+        show_current_as_primary: true
+      - graph: line
+        type: sensor
+        entity: sensor.temperatura_media_camera_da_letto
+        detail: 1
+        name: ' '
+        icon: mdi:home-thermometer-outline
+        hours_to_show: 24
+      - type: button
+        entity: climate.termostato
+        state_color: true
+      columns: 2
+      grid_options:
+        columns: 12
+        rows: 7
+    column_span: 2
+- icon: mdi:lightbulb-group-outline
+  path: camera-gianluca-luci
+  theme: Caule Black Aqua
+  title: Camera Gianluca
+  type: panel
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
+  badges: []
+  cards:
+  - square: false
+    type: grid
+    cards:
+    - graph: none
+      type: sensor
+      entity: sensor.temperatura_media_camera_da_letto
+      detail: 1
+      name: ' '
+      icon: mdi:home-thermometer-outline
+      hours_to_show: 24
+    - type: horizontal-stack
+      cards:
+      - type: light
+        entity: light.plafoniera_camera_light
+        icon: mdi:floor-lamp
+        name: ' '
+      - show_name: true
+        show_icon: true
+        type: button
+        tap_action:
+          action: toggle
+        entity: light.led_light
+        name: ' '
+      - show_name: true
+        show_icon: true
+        type: button
+        tap_action:
+          action: toggle
+        entity: light.cabina_armadio_outlet
+        show_state: false
+        icon: mdi:lightbulb-fluorescent-tube-outline
+        name: ' '
+      - type: light
+        entity: light.studio_2
+        name: ' '
+    - type: thermostat
+      entity: climate.valvola_camera_da_letto
+      name: ' '
+    - type: entity
+      entity: climate.termostato
+      state_color: true
+    columns: 1
+- icon: mdi:blinds
+  path: camera-gianluca-finestra
+  cards:
+  - type: entities
+    entities:
+    - entity: cover.serranda_camera_da_letto
+      name: ' Serranda'
+      secondary_info: position
+    - entity: cover.finestra_camera_da_letto_cover
+      name: Finestra
+      secondary_info: position
+    show_header_toggle: false
+    state_color: true
+    title: ' '
+  badges: []
+- type: sections
+  max_columns: 4
+  title: Media
+  path: camera-letto-media
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Nuova sezione
+    - type: media-control
+      entity: media_player.echo_plus
+  icon: mdi:multimedia
+  cards: []
+- icon: mdi:blinds
+  cards: []
+  badges: []
+  type: sections
+  sections:
+  - type: grid
+    cards:
+    - type: entities
+      entities:
+      - entity: cover.serranda_camera_da_letto
+        name: S
+        secondary_info: position
+      - entity: cover.finestra_camera_da_letto_cover
+        name: F
+        secondary_info: position
+      show_header_toggle: true
+      state_color: true
+      title: ' '
+      grid_options:
+        rows: 2
+        columns: 6
+    - type: heading
+      heading: Nuova sezione
+title: Camera Gianluca

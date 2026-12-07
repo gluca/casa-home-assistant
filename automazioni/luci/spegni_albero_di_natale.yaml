@@ -1,0 +1,27 @@
+# Spegni albero di natale
+# Entità: automation.spegni_albero_di_natale
+
+id: '1765055814943'
+alias: Spegni albero di natale
+description: ''
+triggers:
+- trigger: time
+  at: 05:30:00
+  weekday:
+  - mon
+  - tue
+  - wed
+  - thu
+  - fri
+  - sat
+  - sun
+conditions: []
+actions:
+- action: light.turn_off
+  metadata: {}
+  target:
+    entity_id:
+    - light.albero_di_natale_outlet
+    - light.luci_di_natale_outlet
+  data: {}
+mode: single

@@ -1,0 +1,39 @@
+# Gestione Luci esterne
+# Entità: automation.luci_esterne_accese
+
+id: '1735511538454'
+alias: Gestione Luci esterne
+description: Accende le luci esterne quando fa buio e le spegne quando c'è luce
+triggers:
+- trigger: numeric_state
+  entity_id:
+  - sensor.stazione_meteo_solar_lux
+  below: 35
+- trigger: numeric_state
+  entity_id:
+  - sensor.stazione_meteo_solar_lux
+  above: 150
+conditions: []
+actions:
+- if:
+  - condition: numeric_state
+    entity_id: sensor.stazione_meteo_solar_lux
+    above: 150
+  then:
+  - action: light.turn_off
+    target:
+      area_id:
+      - giardino_laterale
+      - giardino_retro
+      - giardino_fronte
+      entity_id: light.interruttore_portone_luce1
+    data:
+      transition: 5
+  else:
+  - action: light.turn_on
+    target:
+      area_id: giardino_fronte
+      entity_id: light.interruttore_portone_luce1
+    data:
+      transition: 11
+mode: single

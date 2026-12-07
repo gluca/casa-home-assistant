@@ -1,0 +1,87 @@
+# Plancia: Video  (/Dashboard-Video)
+
+views:
+- type: sections
+  max_columns: 2
+  title: Camere
+  path: camere
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading_style: title
+      heading: Videocamere
+    - type: custom:advanced-camera-card
+      cameras:
+      - camera_entity: camera.patiorcam
+        live_provider: auto
+        frigate:
+          client_id: frigate_casa
+      - camera_entity: camera.garagecam
+        frigate:
+          client_id: frigate_casa
+      dimensions:
+        aspect_ratio_mode: dynamic
+      view:
+        default: live
+        camera_select: current
+        dim: true
+        default_cycle_camera: true
+      live:
+        display:
+          mode: single
+          grid_columns: 1
+          grid_max_columns: 2
+      grid_options:
+        columns: 24
+        rows: 8
+      profiles: []
+      status_bar:
+        style: popup
+    - type: custom:advanced-camera-card
+      cameras:
+      - camera_entity: camera.patiofcam
+        live_provider: auto
+        frigate:
+          client_id: frigate_casa
+      - frigate:
+          client_id: frigate_casa
+        camera_entity: camera.salottocam
+        live_provider: auto
+      - camera_entity: camera.capannocam
+        frigate:
+          client_id: frigate_casa
+      dimensions:
+        aspect_ratio_mode: dynamic
+      view:
+        default: live
+        camera_select: live
+        dim: true
+      live:
+        display:
+          mode: single
+          grid_columns: 1
+          grid_max_columns: 2
+      grid_options:
+        columns: 24
+        rows: 8
+      profiles: []
+      status_bar:
+        style: popup
+    column_span: 2
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
+  - user: d3c8194f462547319c829df111dd60ea
+  - user: 7ebf2993a6994694947f85add8c0c6ac
+  - user: 1e56b8da50284d04966109f1cd33aa8c
+  - user: 653d0e1762b34cffbad6e7afd617cd1c
+  - user: 73e9fd0770694f3ebb38aff64ce6d5eb
+  cards: []
+- title: Home
+  cards: []
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
+  - user: d3c8194f462547319c829df111dd60ea
+  - user: 653d0e1762b34cffbad6e7afd617cd1c
+  - user: 73e9fd0770694f3ebb38aff64ce6d5eb
+title: Videocamere

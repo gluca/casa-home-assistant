@@ -1,0 +1,29 @@
+# Serranda Garage con nfc
+# Entità: automation.alza_serranda_con_nfc
+# Legenda degli ID usati sotto:
+#   dispositivo f6b9e289d387b68fa178abbf04c7038a = serranda Garage
+#   entità 3cc89674a215fa4b3363e3b8b26e62c4 = cover.serranda_garage_curtain (Serranda del Garage)
+
+id: '1701103263884'
+alias: Serranda Garage con nfc
+description: ''
+triggers:
+- trigger: tag
+  tag_id: e83cfa84-00d7-49b5-97c7-a3ac5446d11a
+conditions: []
+actions:
+- if:
+  - condition: state
+    state: 'on'
+    entity_id: binary_sensor.allarme_sensore_porta_2_porta
+  then:
+  - device_id: f6b9e289d387b68fa178abbf04c7038a
+    domain: cover
+    entity_id: 3cc89674a215fa4b3363e3b8b26e62c4
+    type: close
+  else:
+  - device_id: f6b9e289d387b68fa178abbf04c7038a
+    domain: cover
+    entity_id: 3cc89674a215fa4b3363e3b8b26e62c4
+    type: open
+mode: single

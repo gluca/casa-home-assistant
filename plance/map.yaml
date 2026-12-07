@@ -1,0 +1,4 @@
+# Plancia: Map  (/map)
+
+strategy:
+  type: map

@@ -1,0 +1,66 @@
+# Riscaldamento automatico
+# Entità: automation.riscaldamento_automatico
+# Legenda degli ID usati sotto:
+#   dispositivo 73c320c6954e8654bf67696386c3812c = Termostato
+
+id: '1739178013118'
+alias: Riscaldamento automatico
+description: Attiva il riscaldamento se la temperatura minima interna è inferiore a 16,5° e lo disattiva se è sopra i 18,5°
+  oppure, di notte, tra le 00:00 e le 05:00
+triggers:
+- trigger: numeric_state
+  entity_id:
+  - sensor.temperatura_minima_interna
+  below: 17
+  value_template: o
+- trigger: numeric_state
+  entity_id:
+  - sensor.t_media_interna
+  above: 19.9
+- trigger: time
+  at: 00:00:05
+- trigger: state
+  entity_id:
+  - sensor.someone_home
+  to: away
+conditions: []
+actions:
+- if:
+  - condition: and
+    conditions:
+    - condition: numeric_state
+      entity_id: sensor.t_media_interna
+      below: 20
+    - condition: not
+      conditions:
+      - condition: time
+        after: '23:59:59'
+        before: 05:00:01
+    - condition: state
+      entity_id: sensor.someone_home
+      state: Home
+  then:
+  - action: notify.mobile_app_galaxy_watch5_pro_p9ew
+    data:
+      message: Riscaldamento Acceso
+  - action: climate.turn_on
+    metadata: {}
+    data: {}
+    target:
+      device_id: 73c320c6954e8654bf67696386c3812c
+  else:
+  - action: notify.mobile_app_galaxy_watch5_pro_p9ew
+    metadata: {}
+    data:
+      message: Riscaldamento Spento
+  - action: climate.turn_off
+    metadata: {}
+    data: {}
+    target:
+      device_id: 73c320c6954e8654bf67696386c3812c
+- condition: state
+  state:
+  - 'off'
+  entity_id: climate.termostato
+  enabled: false
+mode: single

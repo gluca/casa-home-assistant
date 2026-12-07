@@ -1,0 +1,18 @@
+# Trigger timer aspiratore
+# Entità: automation.spegni_aspiratore_dopo_2_ore
+
+id: '1672580101228'
+alias: Trigger timer aspiratore
+description: Fa partire il timer quando qualcuno accende l'aspiratore del bagno
+trigger:
+- trigger: state
+  entity_id:
+  - light.interruttore_bagno_light_2
+  to: 'on'
+condition: []
+action:
+- action: timer.start
+  data: {}
+  target:
+    entity_id: timer.timer_aspiratore_bagno
+mode: single

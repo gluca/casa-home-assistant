@@ -1,0 +1,23 @@
+# Entro in Garage
+# Entità: script.entro_in_garage
+# Legenda degli ID usati sotto:
+#   dispositivo 607a8d1a8c02823220ff037b370f4b9b = Apricancelli
+#   dispositivo f6b9e289d387b68fa178abbf04c7038a = serranda Garage
+
+alias: Entro in Garage
+sequence:
+- type: turn_on
+  device_id: 607a8d1a8c02823220ff037b370f4b9b
+  entity_id: switch.apricancelli_switch_2
+  domain: switch
+- delay:
+    hours: 0
+    minutes: 0
+    seconds: 2
+    milliseconds: 0
+- device_id: f6b9e289d387b68fa178abbf04c7038a
+  domain: cover
+  entity_id: cover.serranda_garage_curtain
+  type: open
+mode: single
+icon: mdi:location-enter

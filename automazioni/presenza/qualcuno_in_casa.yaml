@@ -1,0 +1,17 @@
+# Qualcuno in casa
+# Entità: automation.qualcuno_in_casa
+
+id: '1695566602835'
+alias: Qualcuno in casa
+description: Azioni da compiere quando la casa non è più vuota
+triggers:
+- trigger: state
+  entity_id:
+  - sensor.someone_home
+  to: Home
+conditions: []
+actions:
+- action: notify.mobile_app_galaxy_watch5_pro_p9ew
+  data:
+    message: Qualcuno in casa
+mode: single

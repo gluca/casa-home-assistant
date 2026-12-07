@@ -1,0 +1,507 @@
+# Plancia: Panoramica (predefinita)  (/lovelace)
+
+title: Casa
+views:
+- path: default_view
+  title: Principale
+  badges:
+  - type: entity
+    show_name: false
+    show_state: false
+    show_icon: true
+    entity: sensor.someone_home
+    color: ''
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.stazione_meteo_outdoor_temperature
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.stazione_meteo_feels_like_temperature
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.temperatura_minima_interna
+    color: ''
+    icon: mdi:home-thermometer-outline
+    name: Minima
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:home-thermometer
+    name: Media
+    entity: sensor.t_media_interna
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: climate.termostato
+    color: ''
+    show_entity_picture: true
+  - type: entity
+    entity: switch.sonoff_10016fd9ec
+    display_type: complete
+    show_entity_picture: true
+    name: IGD
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.meter_lavatrice_potenza
+    name: Lavatrice
+  - type: entity
+    entity: script.entro_in_garage
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: script.esco_dal_garage
+  - type: entity
+    entity: todo.lista_della_spesa
+  cards:
+  - color: state
+    type: entities
+    entities:
+    - entity: input_button.apri_porta
+    - entity: lock.porta_di_casa
+    - entity: switch.esphome_web_5f939c_pulsante_1
+      icon: hue:room-front-door
+      name:
+        type: entity
+    - entity: input_button.pedonale
+      icon: hue:room-front-door
+    - entity: switch.apricancelli_switch_1
+      name: Carraio
+      secondary_info: last_updated
+    - entity: switch.apricancelli_switch_2
+      icon: ''
+      name: Garage
+      secondary_info: last_updated
+    title: Cancelli e porte
+    show_header_toggle: false
+  - square: false
+    columns: 1
+    type: grid
+    cards:
+    - type: entities
+      entities:
+      - entity: light.interruttore_portone_luce1
+      - entity: light.patio_fronte
+        secondary_info: brightness
+      - entity: light.luci_di_natale_outlet
+      - entity: light.giardino_laterale
+      - entity: light.patio_retro
+      - entity: light.luci_retro
+      - entity: light.camminamento
+      - entity: light.dimmer_pergola
+        secondary_info: brightness
+        icon: hue:dimmer-switch
+      - entity: light.tavolo_giardino
+      title: Luci Giardino
+      state_color: true
+  - type: entities
+    entities:
+    - entity: scene.apri_il_garage
+    - entity: scene.chiudi_il_garage
+    - entity: light.smart_switch_2203014780849990870948e1e98ad3c0_outlet
+    - entity: sensor.lampada_pixar_energy
+    - entity: light.lampada_pixar_outlet
+    - entity: sensor.lampada_pixar_power
+    - entity: binary_sensor.allarme_sensore_porta_2_porta
+    title: Garage
+  - square: false
+    columns: 1
+    type: grid
+    cards:
+    - color: state
+      type: entities
+      entities:
+      - entity: input_button.apri_porta
+      - entity: light.luci_piano_terra_camino
+        name:
+          type: entity
+      - entity: lock.porta_di_casa
+      - entity: light.luci_piano_terra_interruttore_salotto
+        name:
+          type: entity
+      - entity: light.albero_di_natale_outlet
+        name: Albero di natale
+      - entity: light.gruppo_scale
+      - entity: climate.valvola_soggiorno
+        name: Valvola Soggiorno
+        secondary_info: last_updated
+      - entity: climate.termostato
+      - entity: sensor.temperatura_media_salotto
+        name: Temperatura
+        secondary_info: last_updated
+      - entity: climate.condizionatore_salotto_de_ddhfaaae_climate
+      - entity: sensor.sensore_salotto_temperatura_2
+      - entity: sensor.sensore_salotto_umidita_2
+      title: Soggiorno
+      show_header_toggle: false
+  - color: state
+    type: entities
+    entities:
+    - entity: light.cucina
+    - entity: light.cucina_lato_tavolo
+      icon: ''
+      name:
+        type: entity
+    - entity: light.cucina_lato_piano_cottura
+      name:
+        type: entity
+    - entity: sensor.sensore_cucina_temperatura
+      name: Temperatura
+      secondary_info: last_updated
+    - entity: sensor.sensore_cucina_umidita
+      name: Umidità
+    - entity: climate.valvola_cucina
+    title: Cucina
+    show_header_toggle: false
+  - type: entities
+    entities:
+    - entity: light.sottoscala_light
+      name:
+        type: entity
+    - entity: sensor.sonoff_10016fd9ec_current
+      name:
+        type: entity
+    - entity: sensor.sonoff_10016fd9ec_voltage
+      name:
+        type: entity
+    - entity: sensor.sonoff_10016fd9ec_energy
+      name: Consumo Mensile
+    - entity: sensor.sonoff_10016fd9ec_power
+      secondary_info: last_updated
+      name: Consumo istantaneo
+    - entity: sensor.stazione_meteo_indoor_temperature
+    title: Sottoscala
+    show_header_toggle: false
+  - color: state
+    type: entities
+    entities:
+    - entity: sensor.sensore_bagno_temperatura
+      name: Temperatura
+      secondary_info: last_updated
+    - entity: sensor.sensore_bagno_umidita
+      name: Umidità
+    - entity: sensor.sensore_bagno_pressione
+      name: Pressione
+    - entity: light.interruttore_bagno_light_2
+      name:
+        type: entity
+    - entity: light.interruttore_bagno_light_1
+      name:
+        type: entity
+    title: Bagno
+  - color: state
+    type: entities
+    entities:
+    - entity: light.plafoniera_light
+      name: Luce
+    - entity: sensor.sensore_bagno_mansarda_temperatura
+      name: Temperatura
+      secondary_info: last_updated
+    - entity: sensor.sensore_bagno_mansarda_umidita
+      name: Umidità
+    - entity: sensor.sensore_bagno_mansarda_pressione
+      name: Pressione
+    - entity: cover.finestra_bagno_cover
+      name: Finestra
+      secondary_info: current_position
+    title: Bagno Mansarda
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
+  - user: d3c8194f462547319c829df111dd60ea
+  - user: d8085d030f8d4c99bd3e9db874ca5280
+  - user: 653d0e1762b34cffbad6e7afd617cd1c
+  - user: 73e9fd0770694f3ebb38aff64ce6d5eb
+  - user: 7ebf2993a6994694947f85add8c0c6ac
+  type: masonry
+- type: sections
+  title: Meteo
+  path: meteo
+  icon: mdi:weather-sunny
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Nuova sezione
+      heading_style: title
+    - show_name: false
+      show_icon: true
+      show_state: true
+      type: glance
+      entities:
+      - entity: sensor.stazione_meteo_outdoor_temperature
+      - entity: sensor.stazione_meteo_event_rain_rate
+      - entity: sensor.stazione_meteo_humidity
+      - entity: sensor.stazione_meteo_rain_rate
+      - entity: sensor.stazione_meteo_absolute_pressure
+      - entity: sensor.stazione_meteo_wind_speed
+      - entity: sensor.stazione_meteo_wind_direction
+      - entity: sensor.stazione_meteo_solar_lux
+      title: Stazione meteo casa
+      columns: 4
+      state_color: true
+    - show_current: true
+      show_forecast: true
+      type: weather-forecast
+      entity: weather.casa
+      forecast_type: hourly
+      secondary_info_attribute: wind_speed
+    - show_current: true
+      show_forecast: true
+      type: weather-forecast
+      entity: weather.forecast_fiumicino_3
+      forecast_type: hourly
+      secondary_info_attribute: wind_speed
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Nuova sezione
+    - type: custom:irrigation-summary-card
+      mode: overview
+      controllers:
+      - name: BL-IP Casa Lotti
+        controller: sensor.casa_lotti_controller_status
+        station: sensor.casa_lotti_current_irrigation_station
+        next: sensor.casa_lotti_next_schedule
+        last: sensor.casa_lotti_last_sprinkle
+        end: sensor.casa_lotti_irrigation_end_time
+        zone_statuses:
+        - sensor.casa_lotti_anterore_status
+        - sensor.casa_lotti_laterale_esterna_status
+        - sensor.casa_lotti_laterale_interna_status
+        - sensor.casa_lotti_gocciolatore_status
+        connection_switches: []
+    - type: custom:irrigation-zones-card
+      duration: number.casa_lotti_irrigation_manual_duration
+      duration_step: 1
+      end_time: sensor.casa_lotti_irrigation_end_time
+      stop: button.casa_lotti_stop_sprinkle
+      show_global_stop: true
+      connection_switches: []
+      zones:
+      - name: Anteriore
+        status: sensor.casa_lotti_anterore_status
+        today: sensor.casa_lotti_sprinkle_duration_today_anterore
+        planned: sensor.casa_lotti_forecasted_sprinkle_today_anteriore
+        remaining: sensor.casa_lotti_remaining_sprinkle_today_anteriore
+        start: button.casa_lotti_sprinkle_anteriore
+      - name: Laterale Esterna
+        status: sensor.casa_lotti_laterale_esterna_status
+        today: sensor.casa_lotti_sprinkle_total_amount_today_laterale_esterna
+        planned: sensor.casa_lotti_forecasted_sprinkle_today_laterale_esterna
+        remaining: sensor.casa_lotti_last_sprinkle_remaining_sprinkle_today_laterale_esterna
+        start: button.casa_lotti_sprinkle_laterale_esterna
+      - name: Laterale Interna
+        status: sensor.casa_lotti_laterale_interna_status
+        today: sensor.casa_lotti_sprinkle_total_amount_today_laterale_interna
+        planned: sensor.casa_lotti_forecasted_sprinkle_today_laterale_interna
+        remaining: sensor.casa_lotti_last_sprinkle_remaining_sprinkle_today_laterale_interna
+        start: button.casa_lotti_sprinkle_laterale_interna
+      - name: Gocciolatore
+        status: sensor.casa_lotti_gocciolatore_status
+        today: sensor.casa_lotti_sprinkle_duration_today_gocciolatore
+        planned: sensor.casa_lotti_forecasted_sprinkle_today_gocciolatore
+        remaining: sensor.casa_lotti_remaining_sprinkle_today_gocciolatore
+        start: button.casa_lotti_sprinkle_gocciolatore
+  cards: []
+- type: sections
+  max_columns: 4
+  title: Camere
+  path: camere
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Nuova sezione
+      heading_style: title
+    - type: grid
+      square: false
+      columns: 1
+      cards:
+      - type: entities
+        entities:
+        - entity: light.luce_cameretta_light
+          secondary_info: brightness
+        - entity: sensor.sensore_cameretta_temperatura_2
+          name: Temperatura
+        - entity: sensor.sensore_cameretta_umidita_2
+          name: Umidità
+        title: Camera di Jacopo
+        state_color: true
+    - type: entities
+      entities:
+      - entity: sensor.sensore_camera_di_gioele_temperatura
+        name: Temperatura
+        secondary_info: last-updated
+      - entity: sensor.sensore_camera_di_gioele_umidita
+        name: Umidità
+      - entity: sensor.sensore_camera_di_gioele_pressione
+        name: Pressione
+      - entity: light.plafoniera_mansarda
+      - entity: climate.valvola_mansarda
+      - entity: cover.serranda_gioele
+        name: Serranda
+        secondary_info: position
+      - entity: cover.finestra_gioele_cover
+        name: Finestra
+        secondary_info: position
+      title: Camera di Gioele
+      state_color: true
+      show_header_toggle: false
+    - color: state
+      type: entities
+      entities:
+      - entity: media_player.echo_plus
+      - entity: sensor.camera_da_letto_temperatura_media_camera_da_letto
+        name: Temperatura media
+      - entity: sensor.sensore_camera_da_letto_umidita_2
+        name: Umidità
+        secondary_info: last_updated
+      - entity: light.led_light
+      - entity: light.plafoniera_camera_light
+        name: Camera
+      - entity: light.cabina_armadio_outlet
+        icon: mdi:lightbulb-fluorescent-tube-outline
+      - entity: climate.valvola_camera_da_letto
+      - entity: cover.serranda_camera_da_letto
+      - entity: cover.finestra_camera_da_letto_cover
+      - entity: switch.antizanzare_outlet
+      title: Camera di Gianluca
+    - type: entities
+      entities:
+      - entity: light.studio_2
+      - entity: binary_sensor.presenza_studio
+        icon: ''
+      title: studio
+    column_span: 2
+  badges:
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.sensore_camera_di_gioele_temperatura
+    name: Gioele
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.sensore_cameretta_temperatura_2
+    name: Jacopo
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.sensore_camera_da_letto_temperatura_2
+    name: Gianluca
+- type: sections
+  max_columns: 2
+  title: Kegerator
+  path: kegerator
+  sections:
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.kegerator
+      show_current_as_primary: true
+      features:
+      - style: icons
+        type: climate-hvac-modes
+      grid_options:
+        columns: 12
+        rows: 8
+      name: ' '
+    - type: history-graph
+      hours_to_show: 24
+      entities:
+      - entity: sensor.t_media_kegerator
+        name: media
+      - entity: sensor.fermentatore_temperatura_della_sonda
+        name: Sonda
+      - entity: sensor.t_h_sensor_with_external_probe_temperatura
+        name: porta
+      - entity: sensor.t_h_sensor_with_external_probe_umidita
+        name: Umidità
+      logarithmic_scale: false
+      grid_options:
+        columns: 12
+        rows: 8
+      max_y_axis: 25
+      fit_y_data: true
+      min_y_axis: -3
+    - type: history-graph
+      hours_to_show: 24
+      entities:
+      - entity: sensor.stufetta_consumption
+      - entity: sensor.stufetta_power
+      logarithmic_scale: false
+      grid_options:
+        columns: 12
+        rows: 8
+  - cards: []
+  badges:
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.t_media_kegerator
+    icon: mdi:thermometer
+    name: T Media
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.t_h_sensor_with_external_probe_temperatura
+    show_entity_picture: true
+    name: T Porta
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.fermentatore_temperatura_della_sonda
+    show_entity_picture: true
+    name: T sonda
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.t_h_sensor_with_external_probe_umidita
+    show_entity_picture: true
+  - type: entity
+    show_name: false
+    show_state: false
+    show_icon: true
+    entity: switch.interruttore_kegerator
+    state_content: Compr
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.stufetta_consumption
+    icon: mdi:lightning-bolt
+    name: Consumo
+  - type: entity
+    show_name: false
+    show_state: false
+    show_icon: true
+    entity: switch.keerator_main
+  cards: []
+  header:
+    card:
+      type: markdown
+      content: Kegerator - Informazioni sul dispenser di Birra con controllo smart della temperatura ✨
+      title: Kegerator
+      text_only: true
+    layout: responsive
+    badges_position: bottom
+    badges_wrap: wrap
+  dense_section_placement: true

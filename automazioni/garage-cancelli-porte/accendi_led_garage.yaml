@@ -1,0 +1,37 @@
+# Gestisci Luci garage
+# Entità: automation.accendi_led_garage
+# Legenda degli ID usati sotto:
+#   dispositivo 2decf1ef8084d155fe02e422e2fff029 = NON ESISTE PIÙ
+#   entità ece3eda13079ce903db74e212cbff07e = NON ESISTE PIÙ
+
+id: '1712042913049'
+alias: Gestisci Luci garage
+description: Accende i led in garage quando alzo la serranda e li spegne quando si chiude
+triggers:
+- trigger: state
+  entity_id:
+  - binary_sensor.allarme_sensore_porta_2_porta
+  to: null
+conditions: []
+actions:
+- if:
+  - type: is_open
+    condition: device
+    device_id: 2decf1ef8084d155fe02e422e2fff029
+    entity_id: ece3eda13079ce903db74e212cbff07e
+    domain: binary_sensor
+  then:
+  - action: light.turn_on
+    target:
+      device_id:
+      - 22793548eb076c63bd2f9b494ea9ce08
+      - e8ddf7d7343985fdb7994a5ffad240af
+    data: {}
+  else:
+  - action: light.turn_off
+    target:
+      device_id:
+      - 22793548eb076c63bd2f9b494ea9ce08
+      - e8ddf7d7343985fdb7994a5ffad240af
+    data: {}
+mode: single

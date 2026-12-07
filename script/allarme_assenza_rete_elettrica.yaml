@@ -1,0 +1,15 @@
+# Allarme assenza rete elettrica
+# Entità: script.allarme_assenza_rete_elettrica
+
+alias: Allarme assenza rete elettrica
+sequence:
+- action: notify.mobile_app_galaxy_watch5_pro_p9ew
+  data:
+    message: E' Saltata la Luce
+    title: IGD OFF
+- action: notify.mobile_app_iphone_di_jacopo
+  data:
+    message: E' Saltata la Luce
+    title: IGD OFF
+mode: restart
+icon: mdi:alarm-light-off-outline

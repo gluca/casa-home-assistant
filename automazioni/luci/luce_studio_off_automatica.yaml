@@ -1,0 +1,79 @@
+# Luce Studio Off Automatica
+# Entità: automation.luce_studio_off_automatica
+
+mode: restart
+max_exceeded: silent
+variables:
+  scene_ambient: scene.none
+  automation_blocker: light.studio_2
+  automation_blocker_boolean: true
+  motion_off_blocker: null
+  motion_off_blocker_boolean: false
+  elevation: Always
+  elevation_adjustment: 0
+  motion_entity:
+  - binary_sensor.presenza_studio
+  luminance_sensor: sensor.stazione_meteo_solar_lux
+  luminance_required: 1000
+triggers:
+- platform: state
+  entity_id:
+  - binary_sensor.presenza_studio
+  from: 'off'
+  to: 'on'
+- platform: state
+  entity_id:
+  - binary_sensor.presenza_studio
+  from: 'on'
+  to: 'off'
+  for: 180
+actions:
+- choose:
+  - conditions:
+    - condition: template
+      value_template: '{{ trigger.to_state.state == ''on'' }}'
+    - condition: numeric_state
+      entity_id: sensor.stazione_meteo_solar_lux
+      below: 1000
+    sequence:
+    - condition: time
+      after: 08:00:00
+      before: '23:00:00'
+    - target:
+        area_id: studio
+      action: light.turn_on
+  - conditions:
+    - condition: template
+      value_template: '{{ trigger.to_state.state == ''off'' }}'
+    - condition: or
+      conditions:
+      - '{{ motion_off_blocker == none }}'
+      - '{{ motion_off_blocker_boolean and states[motion_off_blocker].state == ''on'' }}'
+      - '{{ not motion_off_blocker_boolean and states[motion_off_blocker].state == ''off'' }}'
+    sequence:
+    - choose:
+      - conditions:
+        - '{{ scene_ambient != ''scene.none'' }}'
+        - condition: time
+          after: 00:00:00
+          before: 00:00:00
+        sequence:
+        - scene: scene.none
+      default:
+      - target:
+          area_id: studio
+        action: light.turn_off
+conditions:
+- condition: or
+  conditions:
+  - '{{ automation_blocker == none }}'
+  - '{{ automation_blocker_boolean and states[automation_blocker].state == ''on'' }}'
+  - '{{ not automation_blocker_boolean and states[automation_blocker].state == ''off'' }}'
+- condition: template
+  value_template: "{% if 'Always' == elevation %}\n  true\n{% else %} {% set sun_elevation = state_attr('sun.sun', 'elevation')\
+    \ %} {% if sun_elevation is none %}\n    false\n{% else %}\n  {% \n     if (sun_elevation > elevation_adjustment and 'Above\
+    \ horizon' == elevation) or\n        (sun_elevation <= elevation_adjustment and 'Below horizon' == elevation) %}\n   \
+    \ true\n  {% else %}\n    false\n  {% endif %}\n{% endif %} {% endif %}\n"
+id: '1757241220396'
+alias: Luce Studio Off Automatica
+description: ''

@@ -1,0 +1,26 @@
+# Disattiva Garage
+# Entità: automation.disattiva_garage
+# Legenda degli ID usati sotto:
+#   dispositivo 607a8d1a8c02823220ff037b370f4b9b = Apricancelli
+
+id: '1666599009004'
+alias: Disattiva Garage
+description: ''
+trigger:
+- trigger: device
+  type: turned_on
+  device_id: 607a8d1a8c02823220ff037b370f4b9b
+  entity_id: switch.apricancelli_switch_2
+  domain: switch
+condition: []
+action:
+- delay:
+    hours: 0
+    minutes: 0
+    seconds: 1
+    milliseconds: 0
+- type: turn_off
+  device_id: 607a8d1a8c02823220ff037b370f4b9b
+  entity_id: switch.apricancelli_switch_2
+  domain: switch
+mode: single

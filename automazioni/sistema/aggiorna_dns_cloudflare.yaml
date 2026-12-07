@@ -1,0 +1,15 @@
+# Aggiorna DNS Cloudflare
+# Entità: automation.aggiorna_dns_cloudflare
+
+id: '1757490547748'
+alias: Aggiorna DNS Cloudflare
+description: ''
+triggers:
+- trigger: state
+  entity_id:
+  - input_button.aggiorna_dns
+conditions: []
+actions:
+- action: cloudflare.update_records
+  data: {}
+mode: single

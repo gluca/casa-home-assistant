@@ -1,0 +1,5 @@
+# Mai committare segreti
+secrets.yaml
+*.token
+.env
+__pycache__/

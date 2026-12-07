@@ -1,0 +1,24 @@
+# Luce salotto da ingresso
+# Entità: automation.luce_salotto_da_ingresso
+# Legenda degli ID usati sotto:
+#   dispositivo 2fa36aafcd3833e7a9782a9120040185 = Interruttore portone
+#   dispositivo 384c1ab764ac058eb1c11b1b7656b015 = luci piano terra
+#   entità 18770941dc1dde24fdefccec25765829 = light.interruttore_portone_luce2 (Channel 2 Salotto2)
+#   entità ef528ed4b7c9e1281125b246185ca558 = light.luci_piano_terra_interruttore_salotto (Channel 3 Salotto)
+
+id: '1758729388484'
+alias: Luce salotto da ingresso
+description: ''
+triggers:
+- type: changed_states
+  device_id: 2fa36aafcd3833e7a9782a9120040185
+  entity_id: 18770941dc1dde24fdefccec25765829
+  domain: light
+  trigger: device
+conditions: []
+actions:
+- type: toggle
+  device_id: 384c1ab764ac058eb1c11b1b7656b015
+  entity_id: ef528ed4b7c9e1281125b246185ca558
+  domain: light
+mode: single

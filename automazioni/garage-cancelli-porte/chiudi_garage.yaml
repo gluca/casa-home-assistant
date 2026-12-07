@@ -1,0 +1,15 @@
+# Esco dal Garage
+# Entità: automation.chiudi_garage
+
+id: '1687963340752'
+alias: Esco dal Garage
+description: ''
+triggers:
+- trigger: state
+  entity_id:
+  - input_button.esco_dal_garage
+conditions: []
+actions:
+- action: script.esco_dal_garage
+  data: {}
+mode: single

@@ -1,0 +1,43 @@
+# Plancia: Silvana  (/dashboard-silvana)
+
+views:
+- type: sections
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading_style: title
+      heading: Dissalatore
+    - type: tile
+      entity: switch.wifi_switch_2ch_switch_1
+      name: Acqua
+      show_entity_picture: true
+      vertical: false
+      features:
+      - type: toggle
+      features_position: bottom
+    - type: tile
+      entity: switch.wifi_switch_2ch_switch_2
+      name: Lavaggio
+      vertical: false
+      features:
+      - type: toggle
+      features_position: bottom
+  - type: grid
+    cards:
+    - type: heading
+      heading_style: title
+      heading: Audio-video
+    - type: custom:advanced-camera-card
+      cameras:
+      - camera_entity: camera.silvanacam
+    - type: tile
+      entity: number.echo_dot_silvana_uno_volume_di_allarme_e_notifica
+      features:
+      - type: numeric-input
+    - type: tile
+      entity: number.echo_dot_silvana_due_volume_di_allarme_e_notifica
+      features:
+      - type: numeric-input
+  title: Principale
+  cards: []

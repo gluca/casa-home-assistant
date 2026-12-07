@@ -1,0 +1,17 @@
+# Apri Porta di Casa
+# Entità: automation.apri_porta_di_casa
+
+id: '1673688406919'
+alias: Apri Porta di Casa
+description: ''
+trigger:
+- trigger: state
+  entity_id:
+  - input_button.apri_porta
+condition: []
+action:
+- action: lock.open
+  data: {}
+  target:
+    entity_id: lock.porta_di_casa
+mode: single

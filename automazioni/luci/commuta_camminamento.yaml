@@ -1,0 +1,22 @@
+# Commuta Camminamento
+# Entità: automation.commuta_camminamento
+# Legenda degli ID usati sotto:
+#   dispositivo 607f6ded48984b722afd457444a4ae24 = Interruttore Pergole
+
+id: '1764932935031'
+alias: Commuta Camminamento
+description: ''
+triggers:
+- device_id: 607f6ded48984b722afd457444a4ae24
+  domain: zha
+  type: remote_button_long_press
+  subtype: button
+  trigger: device
+conditions: []
+actions:
+- action: light.toggle
+  metadata: {}
+  data: {}
+  target:
+    entity_id: light.camminamento
+mode: single

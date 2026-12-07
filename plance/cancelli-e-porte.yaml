@@ -1,0 +1,45 @@
+# Plancia: Cancelli e Porte  (/cancelli-e-porte)
+
+views:
+- theme: Backend-selected
+  title: Home
+  type: panel
+  cards:
+  - type: entities
+    entities:
+    - entity: input_button.arrivo_garage
+      name: Arrivo
+    - entity: scene.apri_il_garage
+      icon: mdi:garage-open
+      name: Apri SG
+    - entity: input_button.esco_dal_garage
+      name: Esco
+    - entity: scene.chiudi_il_garage
+      icon: mdi:garage-lock
+      name: Chudi SG
+    - entity: switch.apricancelli_switch_1
+      secondary_info: none
+      name: Carraio (R)
+      icon: mdi:gate-open
+    - entity: switch.apricancelli_switch_2
+      secondary_info: none
+      name: Garage
+      icon: mdi:gate-open
+    - entity: input_button.pedonale
+    - entity: switch.esphome_web_5f939c_pulsante_1
+      secondary_info: none
+      icon: mdi:gesture-tap-button
+    - entity: lock.porta_di_casa
+      secondary_info: none
+      name: Portone
+    - entity: input_button.apri_porta
+      name: Apri
+    theme: Caule Dark Purple
+    state_color: true
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
+  - user: d3c8194f462547319c829df111dd60ea
+  - user: 653d0e1762b34cffbad6e7afd617cd1c
+  - user: 73e9fd0770694f3ebb38aff64ce6d5eb
+  - user: 7ebf2993a6994694947f85add8c0c6ac
+title: Cancelli & Porte

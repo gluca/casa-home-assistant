@@ -1,0 +1,42 @@
+# Gestisci antizanzare
+# Entità: automation.accendi_antizanzare
+# Legenda degli ID usati sotto:
+#   dispositivo 8cd6ef4a4950039b7ba32856c76ec8db = Antizanzare
+#   entità 8f24a421bba0eee6d227d3b078278f5d = switch.antizanzare_outlet (Antizanzare)
+
+id: '1716404890266'
+alias: Gestisci antizanzare
+description: ''
+triggers:
+- at: '22:00:00'
+  trigger: time
+- at: 06:00:00
+  trigger: time
+conditions:
+- condition: state
+  entity_id: sensor.someone_home
+  state: Home
+actions:
+- if:
+  - condition: time
+    after: '21:00:00'
+    before: 05:00:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    - sun
+  then:
+  - type: turn_on
+    device_id: 8cd6ef4a4950039b7ba32856c76ec8db
+    entity_id: 8f24a421bba0eee6d227d3b078278f5d
+    domain: switch
+  else:
+  - type: turn_off
+    device_id: 8cd6ef4a4950039b7ba32856c76ec8db
+    entity_id: 8f24a421bba0eee6d227d3b078278f5d
+    domain: switch
+mode: single

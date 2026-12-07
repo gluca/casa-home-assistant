@@ -1,0 +1,49 @@
+# Gestione umidità bagno mansarda
+# Entità: automation.umidita_bagno_mansarda_apri
+# Legenda degli ID usati sotto:
+#   dispositivo 6cac63b889b747669599e9ea0886c34a = finestra Bagno
+#   dispositivo e3568ec52d0d36ab35a21a20137401d0 = Sensore Bagno Mansarda
+#   entità 04209220d61ea0e409ad1c454d297e84 = sensor.sensore_bagno_mansarda_umidita (Sensore Bagno Mansarda Umidità)
+#   entità 24936b9a1cf83c409d45c229aa969a98 = cover.finestra_bagno_cover (finestra Bagno)
+
+id: ApriFinestraBagnoMansardaPerUmiditaEccessiva
+alias: Gestione umidità bagno mansarda
+description: In base all'umidità del bagno della mansarda apre o chiude la finestra
+triggers:
+- type: humidity
+  device_id: e3568ec52d0d36ab35a21a20137401d0
+  entity_id: 04209220d61ea0e409ad1c454d297e84
+  domain: sensor
+  trigger: device
+  below: 66
+- type: humidity
+  device_id: e3568ec52d0d36ab35a21a20137401d0
+  entity_id: 04209220d61ea0e409ad1c454d297e84
+  domain: sensor
+  trigger: device
+  above: 70
+conditions:
+- condition: not
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.stazione_meteo_event_rain_rate
+    above: 0
+actions:
+- if:
+  - type: is_humidity
+    condition: device
+    device_id: e3568ec52d0d36ab35a21a20137401d0
+    entity_id: 04209220d61ea0e409ad1c454d297e84
+    domain: sensor
+    above: 70
+  then:
+  - device_id: 6cac63b889b747669599e9ea0886c34a
+    domain: cover
+    entity_id: 24936b9a1cf83c409d45c229aa969a98
+    type: open
+  else:
+  - device_id: 6cac63b889b747669599e9ea0886c34a
+    domain: cover
+    entity_id: 24936b9a1cf83c409d45c229aa969a98
+    type: close
+mode: single

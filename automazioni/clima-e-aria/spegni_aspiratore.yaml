@@ -1,0 +1,20 @@
+# Spegni aspiratore
+# Entità: automation.spegni_aspiratore
+# Legenda degli ID usati sotto:
+#   dispositivo ccbca774a2697ba29e71622582625f8b = Interruttore Bagno
+
+id: '1673191874052'
+alias: Spegni aspiratore
+description: Spegne aspiratore del bagno quando finisce il timer
+trigger:
+- trigger: event
+  event_type: timer.finished
+  event_data:
+    entity_id: timer.timer_aspiratore_bagno
+condition: []
+action:
+- type: turn_off
+  device_id: ccbca774a2697ba29e71622582625f8b
+  entity_id: light.interruttore_bagno_light_2
+  domain: light
+mode: single

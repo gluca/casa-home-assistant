@@ -1,0 +1,15 @@
+# Entro in Garage
+# Entità: automation.apro_garage
+
+id: '1687959904558'
+alias: Entro in Garage
+description: ''
+trigger:
+- trigger: state
+  entity_id:
+  - input_button.arrivo_garage
+condition: []
+action:
+- action: script.entro_in_garage
+  data: {}
+mode: single

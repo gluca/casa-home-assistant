@@ -1,0 +1,22 @@
+# Forza meter on
+# Entità: automation.forza_meter_on
+# Legenda degli ID usati sotto:
+#   dispositivo d8e59aca592bb513df3baf6722e2060d = Meter lavatrice
+#   entità f4d8f9cfc561e105fce1b4502e214213 = light.meter_lavatrice (Meter lavatrice)
+
+id: '1758626890479'
+alias: Forza meter on
+description: ''
+triggers:
+- type: turned_off
+  device_id: d8e59aca592bb513df3baf6722e2060d
+  entity_id: f4d8f9cfc561e105fce1b4502e214213
+  domain: light
+  trigger: device
+conditions: []
+actions:
+- type: turn_on
+  device_id: d8e59aca592bb513df3baf6722e2060d
+  entity_id: f4d8f9cfc561e105fce1b4502e214213
+  domain: light
+mode: single

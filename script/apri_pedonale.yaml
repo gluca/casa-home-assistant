@@ -1,0 +1,13 @@
+# Apri Pedonale
+# Entità: script.apri_pedonale
+
+sequence:
+- action: media_player.play_media
+  target:
+    device_id:
+    - 66073baaf102310d0146c239fa4c6d1a
+  data:
+    media_content_id: accendi pedonale citofono
+    media_content_type: custom
+alias: Apri Pedonale
+description: ''

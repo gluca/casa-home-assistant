@@ -1,0 +1,16 @@
+# Apri pedonale
+# Entità: automation.apri_pedonale
+
+id: '1741722366146'
+alias: Apri pedonale
+description: ''
+triggers:
+- trigger: state
+  entity_id:
+  - input_button.pedonale
+conditions: []
+actions:
+- action: script.apri_pedonale
+  metadata: {}
+  data: {}
+mode: single
