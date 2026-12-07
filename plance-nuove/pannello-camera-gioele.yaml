@@ -1,0 +1,44 @@
+title: Camera Gioele
+views:
+- title: Camera Gioele
+  path: pannello
+  type: panel
+  cards:
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+    - type: tile
+      entity: light.plafoniera_mansarda
+      name: Plafoniera
+      vertical: true
+    - type: tile
+      entity: light.mansarda_centro_light
+      name: Centro
+      vertical: true
+    - type: tile
+      entity: light.mansarda_sx_light_3
+      name: Sinistra
+      vertical: true
+    - type: tile
+      entity: light.mansarda_dx_light
+      name: Destra
+      vertical: true
+    - type: tile
+      entity: cover.serranda_gioele
+      name: Serranda
+      vertical: true
+      features:
+      - type: cover-open-close
+    - type: tile
+      entity: cover.finestra_gioele_cover
+      name: Finestra
+      vertical: true
+      features:
+      - type: cover-open-close
+    - type: tile
+      entity: sensor.sensore_camera_di_gioele_temperatura
+      name: Temperatura
+    - type: tile
+      entity: media_player.echo_dot_gioele
+      name: Echo Dot
