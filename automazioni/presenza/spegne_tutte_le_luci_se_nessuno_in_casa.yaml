@@ -6,7 +6,7 @@ alias: Presenza – Quando esce l'ultimo
 description: Chiude la finestra del bagno, chiude la porta, spegne luci e clima e avvisa.
 triggers:
 - trigger: state
-  entity_id: sensor.someone_home
+  entity_id: sensor.qualcuno_in_casa
   to: Away
 actions:
 - action: cover.set_cover_position

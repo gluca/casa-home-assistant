@@ -30,31 +30,39 @@ views:
     - type: heading
       heading: Ingressi
       icon: mdi:door
-    - type: horizontal-stack
+    - type: tile
+      entity: lock.porta_di_casa
+      name: Porta di casa
+      features:
+      - type: lock-commands
+      features_position: inline
       grid_options:
-        columns: full
-      cards:
-      - type: tile
-        entity: lock.porta_di_casa
-        name: Porta di casa
-        features:
-        - type: lock-commands
-        features_position: inline
-      - type: button
-        entity: input_button.apri_porta
-        show_name: false
-        show_state: false
-        icon: mdi:door-open
-        icon_height: 40px
-        tap_action:
-          action: perform-action
-          perform_action: input_button.press
-          target:
-            entity_id: input_button.apri_porta
-          confirmation:
-            text: Vuoi aprire la porta di ingresso?
-        hold_action:
-          action: none
+        columns: 9
+    - type: tile
+      entity: input_button.apri_porta
+      name: ' '
+      icon: mdi:door-open
+      color: red
+      hide_state: true
+      vertical: false
+      grid_options:
+        columns: 3
+      tap_action:
+        action: perform-action
+        perform_action: input_button.press
+        target:
+          entity_id: input_button.apri_porta
+        confirmation:
+          text: Vuoi aprire la porta di ingresso?
+      icon_tap_action:
+        action: perform-action
+        perform_action: input_button.press
+        target:
+          entity_id: input_button.apri_porta
+        confirmation:
+          text: Vuoi aprire la porta di ingresso?
+      hold_action:
+        action: none
     - type: tile
       entity: switch.esphome_web_5f939c_pulsante_1
       name: Cancelletto

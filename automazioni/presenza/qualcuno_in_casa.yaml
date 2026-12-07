@@ -7,7 +7,7 @@ description: Azioni da compiere quando la casa non è più vuota
 triggers:
 - trigger: state
   entity_id:
-  - sensor.someone_home
+  - sensor.qualcuno_in_casa
   to: Home
 conditions: []
 actions:

@@ -16,7 +16,7 @@ conditions:
   value_template: '{{ now().month in [6, 7, 8, 9] }}'
   alias: Solo da giugno a settembre
 - condition: state
-  entity_id: sensor.someone_home
+  entity_id: sensor.qualcuno_in_casa
   state: Home
 actions:
 - if: '{{ trigger.id == ''accendi'' }}'

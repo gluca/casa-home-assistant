@@ -10,7 +10,7 @@ triggers:
   entity_id:
   - sensor.temperatura_minima_interna
   - sensor.t_media_interna
-  - sensor.someone_home
+  - sensor.qualcuno_in_casa
 - trigger: homeassistant
   event: start
 - trigger: time
@@ -63,7 +63,7 @@ variables:
   minima: '{{ temperature | min if temperature else 99 }}'
   media: '{{ ((temperature | sum) / (temperature | count)) | round(1) if temperature else 99 }}'
   massima: '{{ temperature | max if temperature else 0 }}'
-  in_casa: '{{ is_state(''sensor.someone_home'', ''Home'') }}'
+  in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
   notte: '{{ now().hour < 5 }}'
   acceso: '{{ not is_state(''climate.termostato'', ''off'') }}'
 mode: queued
