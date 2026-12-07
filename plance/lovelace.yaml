@@ -30,27 +30,34 @@ views:
     - type: heading
       heading: Ingressi
       icon: mdi:door
-    - type: tile
-      entity: lock.porta_di_casa
-      name: Porta di casa
-      features:
-      - type: lock-commands
-      features_position: inline
-    - type: tile
-      entity: input_button.apri_porta
-      name: Apri porta di ingresso
-      icon: mdi:door-open
-      color: red
-      tap_action:
-        action: perform-action
-        perform_action: input_button.press
-        target:
-          entity_id: input_button.apri_porta
-        confirmation:
-          text: Vuoi aprire la porta di ingresso?
+    - type: horizontal-stack
+      grid_options:
+        columns: full
+      cards:
+      - type: tile
+        entity: lock.porta_di_casa
+        name: Porta di casa
+        features:
+        - type: lock-commands
+        features_position: inline
+      - type: button
+        entity: input_button.apri_porta
+        show_name: false
+        show_state: false
+        icon: mdi:door-open
+        icon_height: 40px
+        tap_action:
+          action: perform-action
+          perform_action: input_button.press
+          target:
+            entity_id: input_button.apri_porta
+          confirmation:
+            text: Vuoi aprire la porta di ingresso?
+        hold_action:
+          action: none
     - type: tile
       entity: switch.esphome_web_5f939c_pulsante_1
-      name: Cancelletto giardino
+      name: Cancelletto
       icon: mdi:gate-open
       color: red
       tap_action:
@@ -69,7 +76,7 @@ views:
         perform_action: script.apri_pedonale
     - type: tile
       entity: switch.apricancelli_switch_1
-      name: Cancello carraio
+      name: Carraio
       icon: mdi:gate
       tap_action:
         action: toggle
