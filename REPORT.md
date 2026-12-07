@@ -19,7 +19,7 @@ Prima di qualsiasi modifica del passo 2 serve un backup completo.
 |---|---|---|
 | **Rotta**: usa un sensore che non esiste più | Gestisci Luci garage | Ricollegarla al sensore della serranda attuale (`cover.serranda_garage_curtain`) o eliminarla |
 | Generate da un blueprint con `scene.none` e condizioni orarie vuote (00:00–00:00): funzionano ma sono illeggibili | Luce Scale Automatica, Luce Studio Off Automatica | Riscriverle in 10 righe chiare |
-| **20 su 35** usano "trigger/azioni dispositivo" con ID incomprensibili | quasi tutte quelle su luci, garage, cancelli | Convertirle a trigger/azioni su entità (stesso comportamento, si legge cosa fanno) |
+| **22 su 35** (automazioni + script) usano "trigger/azioni dispositivo" con ID incomprensibili | quasi tutte quelle su luci, garage, cancelli | Convertirle a trigger/azioni su entità (stesso comportamento, si legge cosa fanno) |
 | Nomi doppi o poco chiari | "Entro in Garage" e "Apri pedonale" sono sia automazione sia script; `automation.nuova_automazione`; "nessuno in casa" | Rinominare in modo coerente: *Stanza – Cosa fa* |
 | Doppioni logici | 2 coppie "attiva interruttore → spegni dopo 1 s" (garage/carraio); 2 automazioni per l'aspiratore | Accorpare (es. un'unica automazione con timer) |
 | Notifiche verso il Galaxy Watch5, il cui tracker risulta "sconosciuto" | Qualcuno in casa, nessuno in casa | Mandarle al telefono attuale o a un gruppo di notifica |
