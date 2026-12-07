@@ -1,0 +1,32 @@
+# Riscrittura leggibile di "Luce Scale Automatica" (era un blueprint copiato, con scene.none e orari vuoti)
+id: '1757240931561'
+alias: Scale – Luce automatica con il movimento
+description: Se c'è poca luce e qualcuno passa sulle scale accende le luci di scale e sottoscala; le spegne quando non c'è più nessuno.
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.presenza_scale_iaszone
+    from: "off"
+    to: "on"
+    id: movimento
+  - trigger: state
+    entity_id: binary_sensor.presenza_scale_iaszone
+    from: "on"
+    to: "off"
+    id: nessuno
+actions:
+  - choose:
+      - conditions:
+          - "{{ trigger.id == 'movimento' }}"
+          - condition: numeric_state
+            entity_id: sensor.stazione_meteo_solar_lux
+            below: 149
+        sequence:
+          - action: light.turn_on
+            target:
+              area_id: [scale, sottoscala]
+      - conditions: "{{ trigger.id == 'nessuno' }}"
+        sequence:
+          - action: light.turn_off
+            target:
+              area_id: [scale, sottoscala]
+mode: restart

@@ -1,0 +1,26 @@
+id: '1673786990184'
+alias: Presenza – Quando esce l'ultimo
+description: Chiude la finestra del bagno, chiude la porta, spegne luci e clima e avvisa.
+triggers:
+  - trigger: state
+    entity_id: sensor.someone_home
+    to: Away
+actions:
+  - action: cover.set_cover_position
+    target:
+      entity_id: cover.finestra_bagno_cover
+    data:
+      position: 0
+  - action: lock.lock
+    target:
+      entity_id: lock.porta_di_casa
+  - action: light.turn_off
+    target:
+      area_id: [bagno, bagno_mansarda, camera_da_letto, cameretta, cucina, giardino_laterale, mansarda, scale, soggiorno, sottoscala, studio]
+  - action: climate.turn_off
+    target:
+      entity_id: [climate.termostato, climate.condizionatore_salotto_de_ddhfaaae_climate]
+  - action: notify.DA_DECIDERE   # oggi va al Galaxy Watch5, che non risulta più attivo
+    data:
+      message: Nessuno in casa
+mode: single

@@ -1,0 +1,27 @@
+id: ApriFinestraBagnoMansardaPerUmiditaEccessiva
+alias: Bagno mansarda – Apre la finestra se c'è troppa umidità
+description: Sopra il 70% di umidità apre la finestra, sotto il 66% la chiude. Non fa nulla se piove.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.sensore_bagno_mansarda_umidita
+    above: 70
+    id: apri
+  - trigger: numeric_state
+    entity_id: sensor.sensore_bagno_mansarda_umidita
+    below: 66
+    id: chiudi
+conditions:
+  - condition: numeric_state     # non sta piovendo
+    entity_id: sensor.stazione_meteo_event_rain_rate
+    below: 0.1
+actions:
+  - if: "{{ trigger.id == 'apri' }}"
+    then:
+      - action: cover.open_cover
+        target:
+          entity_id: cover.finestra_bagno_cover
+    else:
+      - action: cover.close_cover
+        target:
+          entity_id: cover.finestra_bagno_cover
+mode: single
