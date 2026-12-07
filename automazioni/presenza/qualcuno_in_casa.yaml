@@ -1,8 +1,8 @@
-# Qualcuno in casa
+# Presenza – Quando rientra il primo
 # Entità: automation.qualcuno_in_casa
 
 id: '1695566602835'
-alias: Qualcuno in casa
+alias: Presenza – Quando rientra il primo
 description: Azioni da compiere quando la casa non è più vuota
 triggers:
 - trigger: state

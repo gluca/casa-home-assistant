@@ -1,49 +1,30 @@
-# Gestione umidità bagno mansarda
+# Bagno mansarda – Apre la finestra se c'è troppa umidità
 # Entità: automation.umidita_bagno_mansarda_apri
-# Legenda degli ID usati sotto:
-#   dispositivo 6cac63b889b747669599e9ea0886c34a = finestra Bagno
-#   dispositivo e3568ec52d0d36ab35a21a20137401d0 = Sensore Bagno Mansarda
-#   entità 04209220d61ea0e409ad1c454d297e84 = sensor.sensore_bagno_mansarda_umidita (Sensore Bagno Mansarda Umidità)
-#   entità 24936b9a1cf83c409d45c229aa969a98 = cover.finestra_bagno_cover (finestra Bagno)
 
 id: ApriFinestraBagnoMansardaPerUmiditaEccessiva
-alias: Gestione umidità bagno mansarda
-description: In base all'umidità del bagno della mansarda apre o chiude la finestra
+alias: Bagno mansarda – Apre la finestra se c'è troppa umidità
+description: Sopra il 70% di umidità apre la finestra, sotto il 66% la chiude. Non fa nulla se piove.
 triggers:
-- type: humidity
-  device_id: e3568ec52d0d36ab35a21a20137401d0
-  entity_id: 04209220d61ea0e409ad1c454d297e84
-  domain: sensor
-  trigger: device
-  below: 66
-- type: humidity
-  device_id: e3568ec52d0d36ab35a21a20137401d0
-  entity_id: 04209220d61ea0e409ad1c454d297e84
-  domain: sensor
-  trigger: device
+- trigger: numeric_state
+  entity_id: sensor.sensore_bagno_mansarda_umidita
   above: 70
+  id: apri
+- trigger: numeric_state
+  entity_id: sensor.sensore_bagno_mansarda_umidita
+  below: 66
+  id: chiudi
 conditions:
-- condition: not
-  conditions:
-  - condition: numeric_state
-    entity_id: sensor.stazione_meteo_event_rain_rate
-    above: 0
+- condition: numeric_state
+  entity_id: sensor.stazione_meteo_event_rain_rate
+  below: 0.1
 actions:
-- if:
-  - type: is_humidity
-    condition: device
-    device_id: e3568ec52d0d36ab35a21a20137401d0
-    entity_id: 04209220d61ea0e409ad1c454d297e84
-    domain: sensor
-    above: 70
+- if: '{{ trigger.id == ''apri'' }}'
   then:
-  - device_id: 6cac63b889b747669599e9ea0886c34a
-    domain: cover
-    entity_id: 24936b9a1cf83c409d45c229aa969a98
-    type: open
+  - action: cover.open_cover
+    target:
+      entity_id: cover.finestra_bagno_cover
   else:
-  - device_id: 6cac63b889b747669599e9ea0886c34a
-    domain: cover
-    entity_id: 24936b9a1cf83c409d45c229aa969a98
-    type: close
+  - action: cover.close_cover
+    target:
+      entity_id: cover.finestra_bagno_cover
 mode: single

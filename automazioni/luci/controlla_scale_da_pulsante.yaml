@@ -1,10 +1,10 @@
-# Controlla Scale da pulsante
+# Scale – Pulsante accende/spegne le luci
 # Entità: automation.controlla_scale_da_pulsante
 # Legenda degli ID usati sotto:
 #   dispositivo c37a8ec7a12276af62361f6b1145c38e = Interruttore Scale
 
 id: '1764872820319'
-alias: Controlla Scale da pulsante
+alias: Scale – Pulsante accende/spegne le luci
 description: ''
 triggers:
 - device_id: c37a8ec7a12276af62361f6b1145c38e

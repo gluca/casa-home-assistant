@@ -1,0 +1,5 @@
+alias: Notte – Spegne il termostato
+sequence:
+  - action: climate.turn_off
+    target: { entity_id: climate.termostato }
+mode: single

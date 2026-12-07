@@ -1,10 +1,10 @@
-# Commuta Luce Tavolo
+# Giardino retro – Doppio clic interruttore pergole: luce tavolo
 # Entità: automation.commuta_luce_tavolo
 # Legenda degli ID usati sotto:
 #   dispositivo 607f6ded48984b722afd457444a4ae24 = Interruttore Pergole
 
 id: '1764932521457'
-alias: Commuta Luce Tavolo
+alias: 'Giardino retro – Doppio clic interruttore pergole: luce tavolo'
 description: ''
 triggers:
 - device_id: 607f6ded48984b722afd457444a4ae24

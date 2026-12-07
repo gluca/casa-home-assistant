@@ -1,8 +1,8 @@
-# Gestione Luci esterne
+# Esterno – Luci esterne con il buio
 # Entità: automation.luci_esterne_accese
 
 id: '1735511538454'
-alias: Gestione Luci esterne
+alias: Esterno – Luci esterne con il buio
 description: Accende le luci esterne quando fa buio e le spegne quando c'è luce
 triggers:
 - trigger: numeric_state

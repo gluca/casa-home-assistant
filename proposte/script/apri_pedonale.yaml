@@ -1,0 +1,9 @@
+alias: Cancelli – Apri pedonale
+description: Chiede ad Alexa (Echo Dot Gioele) di eseguire la routine "accendi pedonale citofono".
+sequence:
+  - action: media_player.play_media
+    target: { entity_id: media_player.echo_dot_gioele }
+    data:
+      media_content_id: accendi pedonale citofono
+      media_content_type: custom
+mode: single

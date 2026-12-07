@@ -1,47 +1,41 @@
-# Commmuta luci giardino retro da interruttore
+# Giardino retro – Interruttore accende/spegne tutte le luci
 # Entità: automation.nuova_automazione
-# Legenda degli ID usati sotto:
-#   dispositivo 618802d1bc218d25df8ebcafa7c32e7f = Luci retro
-#   dispositivo 9c039e591e8890687fb23860455f36e2 = Interruttore retro
-#   entità 608c0387c1829acf8ecdad248e5c52d6 = switch.interruttore_retro (Interruttore retro)
-#   entità 95b88a91e3a87f5edb0e716c0fbc6643 = light.luci_retro (Luci retro)
 
 id: '1765281500416'
-alias: Commmuta luci giardino retro da interruttore
-description: ''
+alias: Giardino retro – Interruttore accende/spegne tutte le luci
+description: Ogni volta che si preme l'interruttore retro, se le luci retro sono spente le accende tutte, altrimenti le spegne
+  tutte.
 triggers:
-- type: changed_states
-  device_id: 9c039e591e8890687fb23860455f36e2
-  entity_id: 608c0387c1829acf8ecdad248e5c52d6
-  domain: switch
-  trigger: device
-conditions: []
+- trigger: state
+  entity_id: switch.interruttore_retro
+  not_to:
+  - unavailable
+  - unknown
+  not_from:
+  - unavailable
+  - unknown
 actions:
 - if:
-  - condition: device
-    type: is_off
-    device_id: 618802d1bc218d25df8ebcafa7c32e7f
-    entity_id: 95b88a91e3a87f5edb0e716c0fbc6643
-    domain: light
+  - condition: state
+    entity_id: light.luci_retro
+    state: 'off'
   then:
   - action: light.turn_on
-    metadata: {}
     target:
       entity_id:
-      - light.dimmer_pergola
-      - light.tavolo_giardino
-      - light.patio_retro
       - light.luci_retro
+      - light.patio_retro
+      - light.tavolo_giardino
+      - light.dimmer_pergola
     data:
       brightness_pct: 100
       transition: 2
+  else:
   - action: light.turn_off
-    metadata: {}
     target:
       entity_id:
-      - light.patio_retro
-      - light.dimmer_pergola
-      - light.tavolo_giardino
       - light.luci_retro
-    data: {}
+      - light.patio_retro
+      - light.tavolo_giardino
+      - light.dimmer_pergola
 mode: single

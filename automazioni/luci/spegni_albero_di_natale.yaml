@@ -1,8 +1,8 @@
-# Spegni albero di natale
+# Natale – Spegne albero e luci alle 5:30
 # Entità: automation.spegni_albero_di_natale
 
 id: '1765055814943'
-alias: Spegni albero di natale
+alias: Natale – Spegne albero e luci alle 5:30
 description: ''
 triggers:
 - trigger: time

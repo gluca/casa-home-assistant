@@ -1,83 +1,39 @@
-# Luce Scale Automatica
+# Scale – Luce automatica con il movimento
 # Entità: automation.luce_scale_automatica
 
-mode: restart
-max_exceeded: silent
-variables:
-  scene_ambient: scene.none
-  automation_blocker: null
-  automation_blocker_boolean: false
-  motion_off_blocker: null
-  motion_off_blocker_boolean: false
-  elevation: Always
-  elevation_adjustment: 0
-  motion_entity:
-  - binary_sensor.presenza_scale_iaszone
-  luminance_sensor: sensor.stazione_meteo_solar_lux
-  luminance_required: 149
+id: '1757240931561'
+alias: Scale – Luce automatica con il movimento
+description: Se c'è poca luce e qualcuno passa sulle scale accende le luci di scale e sottoscala; le spegne quando non c'è
+  più nessuno.
 triggers:
-- platform: state
-  entity_id:
-  - binary_sensor.presenza_scale_iaszone
+- trigger: state
+  entity_id: binary_sensor.presenza_scale_iaszone
   from: 'off'
   to: 'on'
-- platform: state
-  entity_id:
-  - binary_sensor.presenza_scale_iaszone
+  id: movimento
+- trigger: state
+  entity_id: binary_sensor.presenza_scale_iaszone
   from: 'on'
   to: 'off'
-  for: 0
+  id: nessuno
 actions:
 - choose:
   - conditions:
-    - condition: template
-      value_template: '{{ trigger.to_state.state == ''on'' }}'
+    - '{{ trigger.id == ''movimento'' }}'
     - condition: numeric_state
       entity_id: sensor.stazione_meteo_solar_lux
       below: 149
     sequence:
-    - condition: time
-      after: 00:00:00
-      before: 00:00:00
-    - target:
+    - action: light.turn_on
+      target:
         area_id:
         - scale
         - sottoscala
-      action: light.turn_on
-  - conditions:
-    - condition: template
-      value_template: '{{ trigger.to_state.state == ''off'' }}'
-    - condition: or
-      conditions:
-      - '{{ motion_off_blocker == none }}'
-      - '{{ motion_off_blocker_boolean and states[motion_off_blocker].state == ''on'' }}'
-      - '{{ not motion_off_blocker_boolean and states[motion_off_blocker].state == ''off'' }}'
+  - conditions: '{{ trigger.id == ''nessuno'' }}'
     sequence:
-    - choose:
-      - conditions:
-        - '{{ scene_ambient != ''scene.none'' }}'
-        - condition: time
-          after: 00:00:00
-          before: 00:00:00
-        sequence:
-        - scene: scene.none
-      default:
-      - target:
-          area_id:
-          - scale
-          - sottoscala
-        action: light.turn_off
-conditions:
-- condition: or
-  conditions:
-  - '{{ automation_blocker == none }}'
-  - '{{ automation_blocker_boolean and states[automation_blocker].state == ''on'' }}'
-  - '{{ not automation_blocker_boolean and states[automation_blocker].state == ''off'' }}'
-- condition: template
-  value_template: "{% if 'Always' == elevation %}\n  true\n{% else %} {% set sun_elevation = state_attr('sun.sun', 'elevation')\
-    \ %} {% if sun_elevation is none %}\n    false\n{% else %}\n  {% \n     if (sun_elevation > elevation_adjustment and 'Above\
-    \ horizon' == elevation) or\n        (sun_elevation <= elevation_adjustment and 'Below horizon' == elevation) %}\n   \
-    \ true\n  {% else %}\n    false\n  {% endif %}\n{% endif %} {% endif %}\n"
-id: '1757240931561'
-alias: Luce Scale Automatica
-description: ''
+    - action: light.turn_off
+      target:
+        area_id:
+        - scale
+        - sottoscala
+mode: restart

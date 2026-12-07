@@ -1,0 +1,23 @@
+id: '1716404890266'
+alias: Esterno – Antizanzare acceso dalle 22 alle 6
+description: Se qualcuno è in casa accende l'antizanzare alle 22 e lo spegne alle 6.
+triggers:
+  - trigger: time
+    at: "22:00:00"
+    id: accendi
+  - trigger: time
+    at: "06:00:00"
+    id: spegni
+conditions:
+  - condition: state
+    entity_id: sensor.someone_home
+    state: Home
+actions:
+  - if: "{{ trigger.id == 'accendi' }}"
+    then:
+      - action: switch.turn_on
+        target: { entity_id: switch.antizanzare_outlet }
+    else:
+      - action: switch.turn_off
+        target: { entity_id: switch.antizanzare_outlet }
+mode: single

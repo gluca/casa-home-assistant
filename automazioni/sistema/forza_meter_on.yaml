@@ -1,22 +1,15 @@
-# Forza meter on
+# Lavanderia – Tiene sempre acceso il misuratore della lavatrice
 # Entità: automation.forza_meter_on
-# Legenda degli ID usati sotto:
-#   dispositivo d8e59aca592bb513df3baf6722e2060d = Meter lavatrice
-#   entità f4d8f9cfc561e105fce1b4502e214213 = light.meter_lavatrice (Meter lavatrice)
 
 id: '1758626890479'
-alias: Forza meter on
-description: ''
+alias: Lavanderia – Tiene sempre acceso il misuratore della lavatrice
+description: Se la presa misuratore della lavatrice viene spenta, la riaccende subito.
 triggers:
-- type: turned_off
-  device_id: d8e59aca592bb513df3baf6722e2060d
-  entity_id: f4d8f9cfc561e105fce1b4502e214213
-  domain: light
-  trigger: device
-conditions: []
+- trigger: state
+  entity_id: light.meter_lavatrice
+  to: 'off'
 actions:
-- type: turn_on
-  device_id: d8e59aca592bb513df3baf6722e2060d
-  entity_id: f4d8f9cfc561e105fce1b4502e214213
-  domain: light
+- action: light.turn_on
+  target:
+    entity_id: light.meter_lavatrice
 mode: single

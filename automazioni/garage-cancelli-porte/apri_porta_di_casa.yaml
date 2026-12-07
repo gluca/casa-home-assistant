@@ -1,15 +1,15 @@
-# Apri Porta di Casa
+# Ingresso – Pulsante apre la porta di casa
 # Entità: automation.apri_porta_di_casa
 
 id: '1673688406919'
-alias: Apri Porta di Casa
+alias: Ingresso – Pulsante apre la porta di casa
 description: ''
-trigger:
+triggers:
 - trigger: state
   entity_id:
   - input_button.apri_porta
-condition: []
-action:
+conditions: []
+actions:
 - action: lock.open
   data: {}
   target:

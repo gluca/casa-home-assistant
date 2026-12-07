@@ -1,29 +1,18 @@
-# Apri casa da etichetta nfc
+# Ingresso – Tag NFC apre la porta di casa
 # Entità: automation.apri_casa_da_etichetta
-# Legenda degli ID usati sotto:
-#   dispositivo 2078dafe5b48511784226365f37612b3 = Porta di Casa
 
 id: '1708068754089'
-alias: Apri casa da etichetta nfc
-description: ''
+alias: Ingresso – Tag NFC apre la porta di casa
+description: Con il tag NFC preme il pulsante 1 (ESPHome), aspetta 10 secondi e apre la serratura Nuki.
 triggers:
 - trigger: tag
   tag_id: 246c4599-9ec7-4d7f-8173-6117b9a5a364
-conditions: []
 actions:
 - action: switch.turn_on
-  metadata: {}
-  data: {}
   target:
     entity_id: switch.esphome_web_5f939c_pulsante_1
-- delay:
-    hours: 0
-    minutes: 0
-    seconds: 10
-    milliseconds: 0
+- delay: 00:00:10
 - action: lock.open
-  metadata: {}
-  data: {}
   target:
-    device_id: 2078dafe5b48511784226365f37612b3
+    entity_id: lock.porta_di_casa
 mode: single

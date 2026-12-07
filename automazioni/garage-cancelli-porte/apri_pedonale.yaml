@@ -1,8 +1,8 @@
-# Apri pedonale
+# Cancelli – Pulsante «Apri pedonale»
 # Entità: automation.apri_pedonale
 
 id: '1741722366146'
-alias: Apri pedonale
+alias: Cancelli – Pulsante «Apri pedonale»
 description: ''
 triggers:
 - trigger: state

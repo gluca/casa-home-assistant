@@ -1,13 +1,9 @@
-# Azioni Notte
+# Notte – Spegne il termostato
 # Entità: script.azioni_notte
-# Legenda degli ID usati sotto:
-#   dispositivo 73c320c6954e8654bf67696386c3812c = Termostato
 
-alias: Azioni Notte
+alias: Notte – Spegne il termostato
 sequence:
 - action: climate.turn_off
-  metadata: {}
-  data: {}
   target:
-    device_id: 73c320c6954e8654bf67696386c3812c
+    entity_id: climate.termostato
 mode: single

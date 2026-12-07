@@ -1,10 +1,10 @@
-# Commuta Camminamento
+# Giardino retro – Pressione lunga interruttore pergole: camminamento
 # Entità: automation.commuta_camminamento
 # Legenda degli ID usati sotto:
 #   dispositivo 607f6ded48984b722afd457444a4ae24 = Interruttore Pergole
 
 id: '1764932935031'
-alias: Commuta Camminamento
+alias: 'Giardino retro – Pressione lunga interruttore pergole: camminamento'
 description: ''
 triggers:
 - device_id: 607f6ded48984b722afd457444a4ae24

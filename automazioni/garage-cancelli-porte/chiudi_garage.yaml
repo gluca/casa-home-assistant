@@ -1,8 +1,8 @@
-# Esco dal Garage
+# Garage – Pulsante «Esco dal garage»
 # Entità: automation.chiudi_garage
 
 id: '1687963340752'
-alias: Esco dal Garage
+alias: Garage – Pulsante «Esco dal garage»
 description: ''
 triggers:
 - trigger: state

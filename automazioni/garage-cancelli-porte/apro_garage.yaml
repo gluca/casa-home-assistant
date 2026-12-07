@@ -1,15 +1,15 @@
-# Entro in Garage
+# Garage – Pulsante «Entro in garage»
 # Entità: automation.apro_garage
 
 id: '1687959904558'
-alias: Entro in Garage
+alias: Garage – Pulsante «Entro in garage»
 description: ''
-trigger:
+triggers:
 - trigger: state
   entity_id:
   - input_button.arrivo_garage
-condition: []
-action:
+conditions: []
+actions:
 - action: script.entro_in_garage
   data: {}
 mode: single

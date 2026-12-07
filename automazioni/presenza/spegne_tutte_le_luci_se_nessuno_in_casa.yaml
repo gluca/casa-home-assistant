@@ -1,36 +1,23 @@
-# nessuno in casa
+# Presenza – Quando esce l'ultimo
 # Entità: automation.spegne_tutte_le_luci_se_nessuno_in_casa
-# Legenda degli ID usati sotto:
-#   dispositivo 2078dafe5b48511784226365f37612b3 = Porta di Casa
-#   dispositivo 6cac63b889b747669599e9ea0886c34a = finestra Bagno
-#   dispositivo 73c320c6954e8654bf67696386c3812c = Termostato
-#   dispositivo f1387b07d892d4235f9581af7ef57d3c = Condizionatore salotto
-#   entità 181d3a6734404394c7d34b2fe883ffbb = lock.porta_di_casa (Porta di Casa)
-#   entità 24936b9a1cf83c409d45c229aa969a98 = cover.finestra_bagno_cover (finestra Bagno)
 
 id: '1673786990184'
-alias: nessuno in casa
-description: Azioni da compiere quando l'ultimo esce
+alias: Presenza – Quando esce l'ultimo
+description: Chiude la finestra del bagno, chiude la porta, spegne luci e clima e avvisa.
 triggers:
 - trigger: state
-  entity_id:
-  - sensor.someone_home
+  entity_id: sensor.someone_home
   to: Away
-conditions: []
 actions:
-- device_id: 6cac63b889b747669599e9ea0886c34a
-  domain: cover
-  entity_id: 24936b9a1cf83c409d45c229aa969a98
-  type: set_position
-  position: 0
-- device_id: 2078dafe5b48511784226365f37612b3
-  domain: lock
-  entity_id: 181d3a6734404394c7d34b2fe883ffbb
-  type: lock
-- action: notify.mobile_app_galaxy_watch5_pro_p9ew
+- action: cover.set_cover_position
+  target:
+    entity_id: cover.finestra_bagno_cover
   data:
-    message: Nessuno In Casa
-- data: {}
+    position: 0
+- action: lock.lock
+  target:
+    entity_id: lock.porta_di_casa
+- action: light.turn_off
   target:
     area_id:
     - bagno
@@ -44,15 +31,12 @@ actions:
     - soggiorno
     - sottoscala
     - studio
-  action: light.turn_off
 - action: climate.turn_off
-  metadata: {}
-  data: {}
   target:
-    device_id: 73c320c6954e8654bf67696386c3812c
-- action: climate.turn_off
-  metadata: {}
-  data: {}
-  target:
-    device_id: f1387b07d892d4235f9581af7ef57d3c
+    entity_id:
+    - climate.termostato
+    - climate.condizionatore_salotto_de_ddhfaaae_climate
+- action: notify.mobile_app_galaxy_watch5_pro_p9ew
+  data:
+    message: Nessuno in casa
 mode: single

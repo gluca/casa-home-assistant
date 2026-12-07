@@ -1,13 +1,13 @@
-# Apri Pedonale
+# Cancelli – Apri pedonale
 # Entità: script.apri_pedonale
 
+alias: Cancelli – Apri pedonale
+description: Chiede ad Alexa (Echo Dot Gioele) di eseguire la routine "accendi pedonale citofono".
 sequence:
 - action: media_player.play_media
   target:
-    device_id:
-    - 66073baaf102310d0146c239fa4c6d1a
+    entity_id: media_player.echo_dot_gioele
   data:
     media_content_id: accendi pedonale citofono
     media_content_type: custom
-alias: Apri Pedonale
-description: ''
+mode: single

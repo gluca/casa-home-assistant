@@ -1,29 +1,17 @@
-# Assenza rete elettrica
+# Sistema – Avviso se salta la corrente
 # Entità: automation.assenza_rete_elettrica
-# Legenda degli ID usati sotto:
-#   dispositivo e63281f72f7263da9804d41c9241c789 = Interruttore Differenziale Generale
-#   entità 3e589e7a80fe2a592a4a2feac07c9f46 = switch.sonoff_10016fd9ec (Interruttore Generale)
 
 id: '1668494680473'
-alias: Assenza rete elettrica
-description: Notifica permanente della assenza di rete elettrica
+alias: Sistema – Avviso se salta la corrente
+description: Quando l'interruttore generale risulta spento manda l'allarme, poi dopo 5 minuti prova a riaccenderlo.
 triggers:
-- trigger: device
-  type: turned_off
-  device_id: e63281f72f7263da9804d41c9241c789
-  entity_id: 3e589e7a80fe2a592a4a2feac07c9f46
-  domain: switch
-conditions: []
+- trigger: state
+  entity_id: switch.sonoff_10016fd9ec
+  to: 'off'
 actions:
 - action: script.allarme_assenza_rete_elettrica
-  data: {}
-- delay:
-    hours: 0
-    minutes: 5
-    seconds: 0
-    milliseconds: 0
-- type: turn_on
-  device_id: e63281f72f7263da9804d41c9241c789
-  entity_id: 3e589e7a80fe2a592a4a2feac07c9f46
-  domain: switch
+- delay: 00:05:00
+- action: switch.turn_on
+  target:
+    entity_id: switch.sonoff_10016fd9ec
 mode: single

@@ -20,7 +20,7 @@ actions:
   - action: climate.turn_off
     target:
       entity_id: [climate.termostato, climate.condizionatore_salotto_de_ddhfaaae_climate]
-  - action: notify.DA_DECIDERE   # oggi va al Galaxy Watch5, che non risulta più attivo
+  - action: notify.mobile_app_galaxy_watch5_pro_p9ew   # destinatario da aggiornare
     data:
       message: Nessuno in casa
 mode: single

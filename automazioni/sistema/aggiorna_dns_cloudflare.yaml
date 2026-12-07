@@ -1,8 +1,8 @@
-# Aggiorna DNS Cloudflare
+# Sistema – Pulsante aggiorna DNS Cloudflare
 # Entità: automation.aggiorna_dns_cloudflare
 
 id: '1757490547748'
-alias: Aggiorna DNS Cloudflare
+alias: Sistema – Pulsante aggiorna DNS Cloudflare
 description: ''
 triggers:
 - trigger: state

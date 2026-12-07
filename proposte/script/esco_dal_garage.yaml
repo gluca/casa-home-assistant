@@ -1,0 +1,10 @@
+alias: Garage – Esco dal garage
+description: Abbassa la serranda e dopo 2 secondi apre il cancello del garage.
+sequence:
+  - action: cover.close_cover
+    target: { entity_id: cover.serranda_garage_curtain }
+  - delay: "00:00:02"
+  - action: switch.turn_on
+    target: { entity_id: switch.apricancelli_switch_2 }   # Cancello Garage
+mode: single
+icon: mdi:location-exit

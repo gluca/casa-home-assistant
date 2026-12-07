@@ -1,0 +1,10 @@
+alias: Garage – Entro in garage
+description: Apre il cancello del garage e dopo 2 secondi alza la serranda.
+sequence:
+  - action: switch.turn_on
+    target: { entity_id: switch.apricancelli_switch_2 }   # Cancello Garage
+  - delay: "00:00:02"
+  - action: cover.open_cover
+    target: { entity_id: cover.serranda_garage_curtain }
+mode: single
+icon: mdi:location-enter

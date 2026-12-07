@@ -1,0 +1,13 @@
+id: '1708068754089'
+alias: Ingresso – Tag NFC apre la porta di casa
+description: Con il tag NFC preme il pulsante 1 (ESPHome), aspetta 10 secondi e apre la serratura Nuki.
+triggers:
+  - trigger: tag
+    tag_id: 246c4599-9ec7-4d7f-8173-6117b9a5a364
+actions:
+  - action: switch.turn_on
+    target: { entity_id: switch.esphome_web_5f939c_pulsante_1 }
+  - delay: "00:00:10"
+  - action: lock.open
+    target: { entity_id: lock.porta_di_casa }
+mode: single
