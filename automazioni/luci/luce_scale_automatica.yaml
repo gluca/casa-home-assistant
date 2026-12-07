@@ -4,7 +4,7 @@
 id: '1757240931561'
 alias: Scale – Luce automatica con il movimento
 description: Se c'è poca luce e qualcuno passa sulle scale accende le luci di scale e sottoscala; le spegne quando non c'è
-  più nessuno.
+  più nessuno. Di notte fonda (00:00-06:00) la luce è molto fioca (5%), giusto per vedere i gradini.
 triggers:
 - trigger: state
   entity_id: binary_sensor.presenza_scale_iaszone
@@ -24,11 +24,27 @@ actions:
       entity_id: sensor.stazione_meteo_solar_lux
       below: 149
     sequence:
-    - action: light.turn_on
-      target:
-        area_id:
-        - scale
-        - sottoscala
+    - if:
+      - condition: time
+        after: 00:00:00
+        before: 06:00:00
+        alias: Notte fonda
+      then:
+      - action: light.turn_on
+        target:
+          area_id:
+          - scale
+          - sottoscala
+        data:
+          brightness_pct: 5
+      else:
+      - action: light.turn_on
+        target:
+          area_id:
+          - scale
+          - sottoscala
+        data:
+          brightness_pct: 100
   - conditions: '{{ trigger.id == ''nessuno'' }}'
     sequence:
     - action: light.turn_off
