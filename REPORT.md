@@ -3,7 +3,12 @@
 **Versione:** 2026.12.0 · **Dispositivi:** 236 · **Entità:** 3.604 (2.057 disabilitate) · **Integrazioni:** 132
 **Automazioni:** 30 · **Script:** 5 · **Plance:** 8 · **Aree:** 18 su 4 piani
 
-## ⚠️ Da sistemare subito: i backup non funzionano da 14 mesi
+## ✅ Backup (sistemato il 7 dicembre 2026)
+
+Fatto un backup completo manuale; i backup automatici giornalieri ora vanno sul disco di Home Assistant (5 copie).
+Manca ancora una copia fuori dal server (NAS o cloud).
+
+### Situazione trovata: i backup non funzionavano da 14 mesi
 
 L'ultimo backup automatico riuscito è del **30 settembre 2025**. Ogni notte Home Assistant prova a salvarlo
 sul NAS `magianas`, che però non è più disponibile come destinazione, e il tentativo fallisce
@@ -58,6 +63,6 @@ per il telefono; una vista tecnica per te; una plancia per ciascun pannello touc
 
 ## Pannelli touch
 
-- `pannello-camera-gianluca`: hardware Rockchip PX30, Android 8.1.
-- `nspanelpro8812acb0608e`: Sonoff NSPanel Pro (stesso hardware, Android 8.1, firmware "userdebug").
+- `pannello-camera-gianluca` e `nspanelpro8812acb0608e`: pannelli Tuya/Smatek T6E (hardware Rockchip PX30, Android 8.1).
+  Il nome "nspanelpro" è solo un'etichetta: non sono Sonoff NSPanel Pro.
 - Entrambi senza area. Dettagli e metodo più moderno nel sottoprogetto dedicato.
