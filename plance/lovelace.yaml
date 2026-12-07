@@ -50,7 +50,7 @@ views:
           text: Vuoi aprire la porta di ingresso?
     - type: tile
       entity: switch.esphome_web_5f939c_pulsante_1
-      name: Apri cancelletto giardino
+      name: Cancelletto giardino
       icon: mdi:gate-open
       color: red
       tap_action:
@@ -58,8 +58,8 @@ views:
         perform_action: switch.turn_on
         target:
           entity_id: switch.esphome_web_5f939c_pulsante_1
-        confirmation:
-          text: Vuoi aprire il cancelletto del giardino?
+      hold_action:
+        action: none
     - type: tile
       entity: script.apri_pedonale
       name: Pedonale
