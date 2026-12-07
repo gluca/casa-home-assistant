@@ -37,6 +37,18 @@ views:
       - type: lock-commands
       features_position: inline
     - type: tile
+      entity: input_button.apri_porta
+      name: Apri porta di ingresso
+      icon: mdi:door-open
+      color: red
+      tap_action:
+        action: perform-action
+        perform_action: input_button.press
+        target:
+          entity_id: input_button.apri_porta
+        confirmation:
+          text: Vuoi aprire la porta di ingresso?
+    - type: tile
       entity: script.apri_pedonale
       name: Pedonale
       icon: mdi:gate
