@@ -1,66 +1,70 @@
-# Riscaldamento automatico
+# Clima – Riscaldamento automatico
 # Entità: automation.riscaldamento_automatico
-# Legenda degli ID usati sotto:
-#   dispositivo 73c320c6954e8654bf67696386c3812c = Termostato
 
 id: '1739178013118'
-alias: Riscaldamento automatico
-description: Attiva il riscaldamento se la temperatura minima interna è inferiore a 16,5° e lo disattiva se è sopra i 18,5°
-  oppure, di notte, tra le 00:00 e le 05:00
+alias: Clima – Riscaldamento automatico
+description: |
+  Obiettivo (stanze abitate, esclusa la camera di Gioele): nessuna stanza sotto 19°, comfort 20-21°, mai oltre 22,5°. ACCENDE la caldaia se la stanza più fredda è sotto 19° (sempre, anche di notte o se non c'è nessuno), oppure se la media della casa è sotto 20° quando qualcuno è in casa e non è notte (00-05). SPEGNE se la stanza più calda arriva a 22,5°, oppure se tutte le stanze sono almeno a 19° e la media ha raggiunto 21°, oppure se tutte sono almeno a 19° ma è notte o non c'è nessuno. Tra le due soglie non cambia nulla, così la caldaia non si accende e spegne di continuo.
 triggers:
-- trigger: numeric_state
-  entity_id:
-  - sensor.temperatura_minima_interna
-  below: 17
-  value_template: o
-- trigger: numeric_state
-  entity_id:
-  - sensor.t_media_interna
-  above: 19.9
-- trigger: time
-  at: 00:00:05
 - trigger: state
   entity_id:
+  - sensor.temperatura_minima_interna
+  - sensor.t_media_interna
   - sensor.someone_home
-  to: away
-conditions: []
+- trigger: homeassistant
+  event: start
+- trigger: time
+  at:
+  - 00:00:00
+  - 05:00:00
+- trigger: time_pattern
+  minutes: /15
 actions:
-- if:
-  - condition: and
+- choose:
+  - alias: Spegni
     conditions:
-    - condition: numeric_state
-      entity_id: sensor.t_media_interna
-      below: 20
-    - condition: not
-      conditions:
-      - condition: time
-        after: '23:59:59'
-        before: 05:00:01
-    - condition: state
-      entity_id: sensor.someone_home
-      state: Home
-  then:
-  - action: notify.mobile_app_galaxy_watch5_pro_p9ew
-    data:
-      message: Riscaldamento Acceso
-  - action: climate.turn_on
-    metadata: {}
-    data: {}
-    target:
-      device_id: 73c320c6954e8654bf67696386c3812c
-  else:
-  - action: notify.mobile_app_galaxy_watch5_pro_p9ew
-    metadata: {}
-    data:
-      message: Riscaldamento Spento
-  - action: climate.turn_off
-    metadata: {}
-    data: {}
-    target:
-      device_id: 73c320c6954e8654bf67696386c3812c
-- condition: state
-  state:
-  - 'off'
-  entity_id: climate.termostato
-  enabled: false
-mode: single
+    - '{{ acceso }}'
+    - '{{ massima >= 22.5 or (minima >= 19 and (media >= 21 or notte or not in_casa)) }}'
+    sequence:
+    - action: climate.turn_off
+      target:
+        entity_id: climate.termostato
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: Riscaldamento spento (min {{ minima }}°, media {{ media }}°, max {{ massima }}°)
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: Riscaldamento spento (min {{ minima }}°, media {{ media }}°, max {{ massima }}°)
+  - alias: Accendi
+    conditions:
+    - '{{ not acceso }}'
+    - '{{ massima < 22.5 }}'
+    - '{{ minima < 19 or (media < 20 and in_casa and not notte) }}'
+    sequence:
+    - action: climate.turn_on
+      target:
+        entity_id: climate.termostato
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.termostato
+      data:
+        temperature: 22
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°)
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°)
+variables:
+  temperature: |
+    {{ state_attr('sensor.temperatura_minima_interna', 'entity_id')
+       | reject('eq', 'sensor.sensore_camera_di_gioele_temperatura')
+       | map('states') | select('is_number') | map('float') | list }}
+  minima: '{{ temperature | min if temperature else 99 }}'
+  media: '{{ ((temperature | sum) / (temperature | count)) | round(1) if temperature else 99 }}'
+  massima: '{{ temperature | max if temperature else 0 }}'
+  in_casa: '{{ is_state(''sensor.someone_home'', ''Home'') }}'
+  notte: '{{ now().hour < 5 }}'
+  acceso: '{{ not is_state(''climate.termostato'', ''off'') }}'
+mode: queued
+max: 3

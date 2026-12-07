@@ -31,3 +31,8 @@ git add -A && git commit -m "Descrizione della modifica"
 ```
 
 Il token **non va mai** messo nei file del repository.
+
+## Idee per il futuro (da fare)
+- Reinserire i sensori di temperatura di cucina, bagni e camera di Gioele (batterie scariche): il riscaldamento li usa da soli appena tornano disponibili.
+- Presenza nelle singole stanze.
+- Reinstallare le valvole termostatiche e regolare la temperatura stanza per stanza (progetto separato).
