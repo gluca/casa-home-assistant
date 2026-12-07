@@ -11,7 +11,10 @@ triggers:
   to: Home
 conditions: []
 actions:
-- action: notify.mobile_app_galaxy_watch5_pro_p9ew
+- action: notify.mobile_app_s25_di_gluca
+  data:
+    message: Qualcuno in casa
+- action: notify.mobile_app_pixel_9_pro_xl_di_gluca
   data:
     message: Qualcuno in casa
 mode: single
