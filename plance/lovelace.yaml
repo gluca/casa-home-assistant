@@ -33,12 +33,19 @@ views:
     - type: tile
       entity: lock.porta_di_casa
       name: Porta di casa
+      icon: mdi:door-open
       grid_options:
         columns: full
+      icon_tap_action:
+        action: perform-action
+        perform_action: lock.open
+        target:
+          entity_id: lock.porta_di_casa
+        confirmation:
+          text: Vuoi aprire la porta di ingresso?
       features:
       - type: lock-commands
-      - type: lock-open-door
-      features_position: bottom
+      features_position: inline
     - type: tile
       entity: switch.esphome_web_5f939c_pulsante_1
       name: Cancelletto
