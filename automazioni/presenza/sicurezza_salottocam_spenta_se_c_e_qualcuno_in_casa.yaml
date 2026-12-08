@@ -4,7 +4,8 @@
 id: salottocam_privacy
 alias: Sicurezza – Salottocam spenta se c'è qualcuno in casa
 description: Quando c'è qualcuno in casa spegne la SalottoCam in Frigate (niente registrazione, rilevamento né live). La riaccende
-  quando la casa è vuota da 1 minuto.
+  quando la casa è vuota da 1 minuto. Se la camera si riaccende da sola (riavvio di Frigate) mentre c'è qualcuno, la rispegne;
+  controllo di sicurezza ogni 15 minuti.
 triggers:
 - trigger: state
   entity_id: sensor.qualcuno_in_casa
@@ -18,12 +19,20 @@ triggers:
 - trigger: mqtt
   topic: frigate/available
   payload: online
+- trigger: mqtt
+  id: camera_riaccesa
+  topic: frigate/SalottoCam/enabled/state
+  payload: 'ON'
+- trigger: time_pattern
+  minutes: /15
 conditions:
 - condition: state
   entity_id: sensor.qualcuno_in_casa
   state:
   - Home
   - Away
+- condition: template
+  value_template: '{{ trigger.id != ''camera_riaccesa'' or is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
 actions:
 - action: mqtt.publish
   data:
