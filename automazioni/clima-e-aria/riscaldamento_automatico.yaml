@@ -3,8 +3,8 @@
 
 id: '1739178013118'
 alias: Clima – Riscaldamento automatico
-description: |
-  Obiettivo (stanze abitate, esclusa la camera di Gioele): nessuna stanza sotto 19°, comfort 20-21°, mai oltre 22,5°. ACCENDE la caldaia se la stanza più fredda è sotto 19° (sempre, anche di notte o se non c'è nessuno), oppure se la media della casa è sotto 20° quando qualcuno è in casa e non è notte (00-05). SPEGNE se la stanza più calda arriva a 22,5°, oppure se tutte le stanze sono almeno a 19° e la media ha raggiunto 21°, oppure se tutte sono almeno a 19° ma è notte o non c'è nessuno. Tra le due soglie non cambia nulla, così la caldaia non si accende e spegne di continuo.
+description: 'Giorno: nessuna stanza sotto 19°, comfort 20-21°, mai oltre 22,5°. Notte (01:00-06:00): comfort notturno 15°,
+  accende solo se una stanza scende sotto 15° e spegne quando tutte sono almeno a 15,5°. Esclusa la camera di Gioele.'
 triggers:
 - trigger: state
   entity_id:
@@ -15,8 +15,8 @@ triggers:
   event: start
 - trigger: time
   at:
-  - 00:00:00
-  - 05:00:00
+  - 01:00:00
+  - 06:00:00
 - trigger: time_pattern
   minutes: /15
 actions:
@@ -24,7 +24,7 @@ actions:
   - alias: Spegni
     conditions:
     - '{{ acceso }}'
-    - '{{ massima >= 22.5 or (minima >= 19 and (media >= 21 or notte or not in_casa)) }}'
+    - '{{ massima >= 22.5 or (minima >= soglia_minima + margine and (media >= 21 or notte or not in_casa)) }}'
     sequence:
     - action: climate.turn_off
       target:
@@ -39,7 +39,7 @@ actions:
     conditions:
     - '{{ not acceso }}'
     - '{{ massima < 22.5 }}'
-    - '{{ minima < 19 or (media < 20 and in_casa and not notte) }}'
+    - '{{ minima < soglia_minima or (media < 20 and in_casa and not notte) }}'
     sequence:
     - action: climate.turn_on
       target:
@@ -64,7 +64,9 @@ variables:
   media: '{{ ((temperature | sum) / (temperature | count)) | round(1) if temperature else 99 }}'
   massima: '{{ temperature | max if temperature else 0 }}'
   in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
-  notte: '{{ now().hour < 5 }}'
+  notte: '{{ 1 <= now().hour < 6 }}'
   acceso: '{{ not is_state(''climate.termostato'', ''off'') }}'
+  soglia_minima: '{{ 15 if notte else 19 }}'
+  margine: '{{ 0.5 if notte else 0 }}'
 mode: queued
 max: 3
