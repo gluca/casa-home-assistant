@@ -26,29 +26,14 @@ views:
       entity: sensor.maverick_battery
       name: Batteria
     - type: tile
-      entity: sensor.maverick_next_charge
-      name: Prossima ricarica
-    - type: tile
-      entity: sensor.maverick_sensor_mode
-      name: Modalità sensore
-    - type: tile
       entity: binary_sensor.maverick_valid_signal
       name: Segnale valido
-    - type: tile
-      entity: sensor.maverick_gsm_strength
-      name: Segnale GSM
     - type: heading
-      heading: SOS e chiamate
+      heading: SOS
       icon: mdi:phone-alert
     - type: tile
       entity: sensor.maverick_sos_phone_number
       name: Numero SOS
-    - type: tile
-      entity: sensor.maverick_phone_call_available
-      name: Chiamate disponibili
-    - type: tile
-      entity: sensor.maverick_sms_available
-      name: SMS disponibili
     - type: heading
       heading: Azioni
       icon: mdi:gesture-tap-button
