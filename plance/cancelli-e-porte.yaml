@@ -38,7 +38,6 @@ views:
     state_color: true
   visible:
   - user: 70b6a1872c5a478686a977c5f828bdab
-  - user: d3c8194f462547319c829df111dd60ea
   - user: 653d0e1762b34cffbad6e7afd617cd1c
   - user: 73e9fd0770694f3ebb38aff64ce6d5eb
   - user: 7ebf2993a6994694947f85add8c0c6ac
