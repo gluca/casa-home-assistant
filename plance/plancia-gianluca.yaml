@@ -1,0 +1,238 @@
+# Plancia: Gianluca  (/plancia-gianluca)
+
+title: Gianluca
+views:
+- type: sections
+  title: Io
+  path: io
+  icon: mdi:account-heart
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Adesso
+      icon: mdi:account
+    - type: tile
+      entity: person.gianluca
+      name: Dove sono
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: sensor.s25_di_gluca_geocoded_location
+      name: Posizione
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: sensor.galaxy_watch5_pro_p9ew_heart_rate
+      name: Battito
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.galaxy_watch5_pro_p9ew_activity_state
+      name: Attività
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.galaxy_watch5_pro_p9ew_on_body_sensor
+      name: Orologio al polso
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.galaxy_watch5_pro_p9ew_bedtime_mode
+      name: Modalità notte
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.s25_di_gluca_next_alarm
+      name: Prossima sveglia
+      grid_options:
+        columns: 12
+    - type: history-graph
+      title: Battito oggi
+      hours_to_show: 24
+      entities:
+      - entity: sensor.galaxy_watch5_pro_p9ew_heart_rate
+        name: Battito
+  - type: grid
+    cards:
+    - type: heading
+      heading: Attività di oggi
+      icon: mdi:walk
+    - type: gauge
+      entity: sensor.galaxy_watch5_pro_p9ew_daily_steps
+      name: Passi
+      min: 0
+      max: 10000
+      needle: false
+      severity:
+        red: 0
+        yellow: 5000
+        green: 8000
+      grid_options:
+        columns: 12
+        rows: 3
+    - type: tile
+      entity: sensor.galaxy_watch5_pro_p9ew_daily_distance
+      name: Distanza
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: sensor.galaxy_watch5_pro_p9ew_daily_calories
+      name: Calorie
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: sensor.galaxy_watch5_pro_p9ew_daily_floors
+      name: Piani
+      grid_options:
+        columns: 12
+    - type: statistics-graph
+      title: Passi ultimi 14 giorni
+      entities:
+      - entity: sensor.galaxy_watch5_pro_p9ew_daily_steps
+        name: Passi
+      stat_types:
+      - max
+      chart_type: bar
+      period: day
+      days_to_show: 14
+  - type: grid
+    cards:
+    - type: heading
+      heading: Sonno
+      icon: mdi:sleep
+    - type: tile
+      entity: sensor.s25_di_gluca_sleep_duration
+      name: Dormito stanotte
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: sensor.s25_di_gluca_sleep_start
+      name: Addormentato
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.s25_di_gluca_sleep_end
+      name: Sveglio
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.s25_di_gluca_deep_sleep_duration
+      name: Profondo
+      grid_options:
+        columns: 4
+      vertical: true
+    - type: tile
+      entity: sensor.s25_di_gluca_rem_sleep_duration
+      name: REM
+      grid_options:
+        columns: 4
+      vertical: true
+    - type: tile
+      entity: sensor.s25_di_gluca_light_sleep_duration
+      name: Leggero
+      grid_options:
+        columns: 4
+      vertical: true
+    - type: statistics-graph
+      title: Sonno ultimi 14 giorni
+      entities:
+      - entity: sensor.s25_di_gluca_sleep_duration
+        name: Sonno
+      stat_types:
+      - max
+      chart_type: bar
+      period: day
+      days_to_show: 14
+  - type: grid
+    cards:
+    - type: heading
+      heading: Salute
+      icon: mdi:heart-pulse
+    - type: tile
+      entity: sensor.s25_di_gluca_resting_heart_rate
+      name: Battito a riposo
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.s25_di_gluca_heart_rate_variability
+      name: Variabilità (HRV)
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.s25_di_gluca_oxygen_saturation
+      name: Ossigeno (SpO2)
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.s25_di_gluca_vo2_max
+      name: VO2 max
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.withings_weight
+      name: Peso
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.withings_weight_goal
+      name: Obiettivo peso
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.withings_fat_ratio
+      name: Massa grassa
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.withings_muscle_mass
+      name: Massa muscolare
+      grid_options:
+        columns: 6
+    - type: statistics-graph
+      title: Peso ultimi 90 giorni
+      entities:
+      - entity: sensor.withings_weight
+        name: Peso
+      stat_types:
+      - mean
+      chart_type: line
+      period: week
+      days_to_show: 90
+  - type: grid
+    cards:
+    - type: heading
+      heading: I miei dispositivi
+      icon: mdi:cellphone-link
+    - type: tile
+      entity: sensor.s25_di_gluca_battery_level
+      name: S25
+      grid_options:
+        columns: 4
+      vertical: true
+    - type: tile
+      entity: sensor.pixel_9_pro_xl_di_gluca_battery_level
+      name: Pixel 9
+      grid_options:
+        columns: 4
+      vertical: true
+    - type: tile
+      entity: sensor.galaxy_watch5_pro_p9ew_battery_level
+      name: Watch5
+      grid_options:
+        columns: 4
+      vertical: true
+    - type: tile
+      entity: device_tracker.orologio_gianluca
+      name: Orologio in casa (indossato)
+      grid_options:
+        columns: 12
+    - type: map
+      entities:
+      - person.gianluca
+      hours_to_show: 24
+      default_zoom: 13
+      theme_mode: auto
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
