@@ -79,18 +79,6 @@ views:
         default_zoom: 16
         title: Spostamenti ultime 24 ore
     - type: heading
-      heading: Stato
-      icon: mdi:information-outline
-    - type: tile
-      entity: binary_sensor.maverick_is_online
-      name: Online
-    - type: tile
-      entity: sensor.maverick_battery
-      name: Batteria
-    - type: tile
-      entity: binary_sensor.maverick_valid_signal
-      name: Segnale valido
-    - type: heading
       heading: Azioni
       icon: mdi:gesture-tap-button
     - type: button
@@ -105,3 +93,19 @@ views:
       entity: button.maverick_vibrate
       name: Vibrazione
       icon: mdi:vibrate
+  badges:
+  - type: entity
+    entity: binary_sensor.maverick_is_online
+    name: Online
+    show_state: true
+    show_icon: true
+  - type: entity
+    entity: sensor.maverick_battery
+    name: Batteria
+    show_state: true
+    show_icon: true
+  - type: entity
+    entity: binary_sensor.maverick_valid_signal
+    name: Segnale
+    show_state: true
+    show_icon: true
