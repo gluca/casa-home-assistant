@@ -29,12 +29,6 @@ views:
       entity: binary_sensor.maverick_valid_signal
       name: Segnale valido
     - type: heading
-      heading: SOS
-      icon: mdi:phone-alert
-    - type: tile
-      entity: sensor.maverick_sos_phone_number
-      name: Numero SOS
-    - type: heading
       heading: Azioni
       icon: mdi:gesture-tap-button
     - type: button
