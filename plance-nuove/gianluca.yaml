@@ -21,6 +21,12 @@ views:
       name: Posizione
       grid_options:
         columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_geocoded_location
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.galaxy_watch5_pro_p9ew_heart_rate
       name: Battito
@@ -46,6 +52,12 @@ views:
       name: Prossima sveglia
       grid_options:
         columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_next_alarm
+        state_not:
+        - unknown
+        - unavailable
     - type: history-graph
       title: Battito oggi
       hours_to_show: 24
@@ -105,34 +117,70 @@ views:
       name: Dormito stanotte
       grid_options:
         columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_sleep_duration
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_sleep_start
       name: Addormentato
       grid_options:
         columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_sleep_start
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_sleep_end
       name: Sveglio
       grid_options:
         columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_sleep_end
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_deep_sleep_duration
       name: Profondo
       grid_options:
         columns: 4
       vertical: true
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_deep_sleep_duration
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_rem_sleep_duration
       name: REM
       grid_options:
         columns: 4
       vertical: true
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_rem_sleep_duration
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_light_sleep_duration
       name: Leggero
       grid_options:
         columns: 4
       vertical: true
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_light_sleep_duration
+        state_not:
+        - unknown
+        - unavailable
     - type: statistics-graph
       title: Sonno ultimi 14 giorni
       entities:
@@ -143,6 +191,12 @@ views:
       chart_type: bar
       period: day
       days_to_show: 14
+    visibility:
+    - condition: state
+      entity: sensor.s25_di_gluca_sleep_duration
+      state_not:
+      - unknown
+      - unavailable
   - type: grid
     cards:
     - type: heading
@@ -153,21 +207,45 @@ views:
       name: Battito a riposo
       grid_options:
         columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_resting_heart_rate
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_heart_rate_variability
       name: Variabilità (HRV)
       grid_options:
         columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_heart_rate_variability
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_oxygen_saturation
       name: Ossigeno (SpO2)
       grid_options:
         columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_oxygen_saturation
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.s25_di_gluca_vo2_max
       name: VO2 max
       grid_options:
         columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.s25_di_gluca_vo2_max
+        state_not:
+        - unknown
+        - unavailable
     - type: tile
       entity: sensor.withings_weight
       name: Peso
@@ -232,3 +310,5 @@ views:
       hours_to_show: 24
       default_zoom: 13
       theme_mode: auto
+  visible:
+  - user: 70b6a1872c5a478686a977c5f828bdab
