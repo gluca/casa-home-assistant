@@ -10,12 +10,74 @@ views:
   sections:
   - type: grid
     cards:
-    - type: map
+    - type: entities
       entities:
-      - device_tracker.maverick
-      hours_to_show: 24
-      default_zoom: 16
-      title: Posizione e spostamenti (ultime 24 ore)
+      - entity: input_number.ore_traccia_maverick
+        name: Ore indietro
+      title: Traccia
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: input_number.ore_traccia_maverick
+        below: 2
+      card:
+        type: map
+        entities:
+        - device_tracker.maverick
+        hours_to_show: 1
+        default_zoom: 16
+        title: Spostamenti ultime 1 ore
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: input_number.ore_traccia_maverick
+        above: 1.5
+        below: 4.5
+      card:
+        type: map
+        entities:
+        - device_tracker.maverick
+        hours_to_show: 3
+        default_zoom: 16
+        title: Spostamenti ultime 3 ore
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: input_number.ore_traccia_maverick
+        above: 4.5
+        below: 9.5
+      card:
+        type: map
+        entities:
+        - device_tracker.maverick
+        hours_to_show: 6
+        default_zoom: 16
+        title: Spostamenti ultime 6 ore
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: input_number.ore_traccia_maverick
+        above: 9.5
+        below: 18.5
+      card:
+        type: map
+        entities:
+        - device_tracker.maverick
+        hours_to_show: 12
+        default_zoom: 16
+        title: Spostamenti ultime 12 ore
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: input_number.ore_traccia_maverick
+        above: 18.5
+      card:
+        type: map
+        entities:
+        - device_tracker.maverick
+        hours_to_show: 24
+        default_zoom: 16
+        title: Spostamenti ultime 24 ore
     - type: heading
       heading: Stato
       icon: mdi:information-outline
