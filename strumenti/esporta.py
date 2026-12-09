@@ -23,7 +23,7 @@ TEMI = {
         "sicurezza_salottocam_spenta_se_c_e_qualcuno_in_casa",
         "presenza_orologio_di_gianluca_in_casa_solo_se_indossato"],
     "clima-e-aria": ["umidita_bagno_mansarda_apri", "spegni_aspiratore_dopo_2_ore", "spegni_aspiratore",
-        "riscaldamento_automatico", "accendi_antizanzare"],
+        "riscaldamento_automatico", "accendi_antizanzare", "clima_riscaldamento_soggiorno_con_pompa_di_calore"],
     "sistema": ["assenza_rete_elettrica", "aggiorna_dns_cloudflare", "forza_meter_on"],
 }
 

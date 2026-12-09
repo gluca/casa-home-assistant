@@ -1,17 +1,10 @@
 # Clima – Riscaldamento soggiorno con pompa di calore
-# Entità: automation.riscaldamento_soggiorno_pompa_di_calore
-#
-# La pompa di calore TCL del soggiorno aiuta la caldaia a scaldare il soggiorno.
-# - Accende in modalità Caldo (21°) se il soggiorno è sotto 20°, c'è qualcuno in casa
-#   e non è notte (01:00-06:00).
-# - Spegne quando il soggiorno arriva a 21°, quando non c'è nessuno o di notte
-# - Spegne solo se la pompa è in modalità Caldo: se qualcuno la usa in Freddo o
-#   Deumidificazione l'automazione non la tocca.
+# Entità: automation.clima_riscaldamento_soggiorno_con_pompa_di_calore
 
 id: riscaldamento_soggiorno_pompa_di_calore
 alias: Clima – Riscaldamento soggiorno con pompa di calore
-description: 'Pompa di calore TCL del soggiorno in Caldo a 21° quando il soggiorno è sotto 20° e c''è qualcuno in casa
-  (non di notte, 01:00-06:00). Spegne a 21°, senza nessuno in casa o di notte.'
+description: Pompa di calore TCL del soggiorno in Caldo a 21° quando il soggiorno è sotto 20° e c'è qualcuno in casa (non
+  di notte, 01:00-06:00). Spegne a 21°, senza nessuno in casa o di notte.
 triggers:
 - trigger: state
   entity_id:
@@ -65,7 +58,7 @@ actions:
       data:
         message: Pompa di calore soggiorno accesa in Caldo a 21° (soggiorno {{ soggiorno }}°)
 variables:
-  soggiorno: "{{ states('sensor.sensore_salotto_temperatura_2') | float(none) }}"
+  soggiorno: '{{ states(''sensor.sensore_salotto_temperatura_2'') | float(none) }}'
   in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
   notte: '{{ 1 <= now().hour < 6 }}'
   in_caldo: '{{ is_state(''climate.condizionatore_salotto_de_ddhfaaae_climate'', ''heat'') }}'
