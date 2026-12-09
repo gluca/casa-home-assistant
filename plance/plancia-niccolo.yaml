@@ -1,0 +1,26 @@
+# Plancia: Niccolò  (/plancia-niccolo)
+
+title: Niccolò
+views:
+- type: sections
+  title: Io
+  path: io
+  icon: mdi:account
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: tile
+      entity: person.niccolo
+      name: Dove sono
+    - type: tile
+      entity: device_tracker.pixel_9_pro_xl
+      name: Pixel 9 Pro XL
+    - type: tile
+      entity: device_tracker.pixel_6
+      name: Pixel 6
+    - type: tile
+      entity: device_tracker.google_pixel_watch_2
+      name: Orologio Pixel Watch 2
+  visible:
+  - user: 73e9fd0770694f3ebb38aff64ce6d5eb

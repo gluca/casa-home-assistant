@@ -1,0 +1,89 @@
+# Plancia: Maverick  (/plancia-maverick)
+
+title: Maverick
+views:
+- type: sections
+  title: Maverick
+  path: maverick
+  icon: mdi:cat
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Dove si trova
+      icon: mdi:map-marker
+    - type: tile
+      entity: device_tracker.maverick
+      name: Posizione
+      grid_options:
+        columns: 12
+    - type: heading
+      heading: Stato
+      icon: mdi:information-outline
+    - type: tile
+      entity: binary_sensor.maverick_is_online
+      name: Online
+    - type: tile
+      entity: sensor.maverick_battery
+      name: Batteria
+    - type: tile
+      entity: sensor.maverick_next_charge
+      name: Prossima ricarica
+    - type: tile
+      entity: sensor.maverick_last_update_rate
+      name: Frequenza aggiornamento
+    - type: tile
+      entity: select.maverick_update_rate
+      name: Cambia frequenza
+    - type: tile
+      entity: sensor.maverick_sensor_mode
+      name: Modalità sensore
+    - type: tile
+      entity: sensor.maverick_last_message_received
+      name: Ultimo messaggio
+    - type: tile
+      entity: binary_sensor.maverick_valid_signal
+      name: Segnale valido
+    - type: tile
+      entity: sensor.maverick_gsm_strength
+      name: Segnale GSM
+    - type: heading
+      heading: Abbonamento e SOS
+      icon: mdi:shield-account
+    - type: tile
+      entity: sensor.maverick_gps_satellites
+      name: Satelliti GPS
+    - type: tile
+      entity: sensor.maverick_cell_tower_id
+      name: Cella
+    - type: tile
+      entity: sensor.maverick_subscription_remaining_days
+      name: Giorni abbonamento
+    - type: tile
+      entity: sensor.maverick_subscription_expiration_date
+      name: Scadenza abbonamento
+    - type: tile
+      entity: sensor.maverick_sos_phone_number
+      name: Numero SOS
+    - type: tile
+      entity: sensor.maverick_phone_call_available
+      name: Chiamate disponibili
+    - type: tile
+      entity: sensor.maverick_sms_available
+      name: SMS disponibili
+    - type: heading
+      heading: Azioni
+      icon: mdi:gesture-tap-button
+    - type: button
+      entity: button.maverick_refresh_location
+      name: Aggiorna posizione
+      icon: mdi:crosshairs-gps
+    - type: button
+      entity: button.maverick_ring
+      name: Fai suonare
+      icon: mdi:bell-ring
+    - type: button
+      entity: button.maverick_vibrate
+      name: Vibrazione
+      icon: mdi:vibrate
