@@ -10,14 +10,12 @@ views:
   sections:
   - type: grid
     cards:
-    - type: heading
-      heading: Dove si trova
-      icon: mdi:map-marker
-    - type: tile
-      entity: device_tracker.maverick
-      name: Posizione
-      grid_options:
-        columns: 12
+    - type: map
+      entities:
+      - device_tracker.maverick
+      hours_to_show: 24
+      default_zoom: 16
+      title: Posizione e spostamenti (ultime 24 ore)
     - type: heading
       heading: Stato
       icon: mdi:information-outline
@@ -31,17 +29,8 @@ views:
       entity: sensor.maverick_next_charge
       name: Prossima ricarica
     - type: tile
-      entity: sensor.maverick_last_update_rate
-      name: Frequenza aggiornamento
-    - type: tile
-      entity: select.maverick_update_rate
-      name: Cambia frequenza
-    - type: tile
       entity: sensor.maverick_sensor_mode
       name: Modalità sensore
-    - type: tile
-      entity: sensor.maverick_last_message_received
-      name: Ultimo messaggio
     - type: tile
       entity: binary_sensor.maverick_valid_signal
       name: Segnale valido
@@ -49,20 +38,8 @@ views:
       entity: sensor.maverick_gsm_strength
       name: Segnale GSM
     - type: heading
-      heading: Abbonamento e SOS
-      icon: mdi:shield-account
-    - type: tile
-      entity: sensor.maverick_gps_satellites
-      name: Satelliti GPS
-    - type: tile
-      entity: sensor.maverick_cell_tower_id
-      name: Cella
-    - type: tile
-      entity: sensor.maverick_subscription_remaining_days
-      name: Giorni abbonamento
-    - type: tile
-      entity: sensor.maverick_subscription_expiration_date
-      name: Scadenza abbonamento
+      heading: SOS e chiamate
+      icon: mdi:phone-alert
     - type: tile
       entity: sensor.maverick_sos_phone_number
       name: Numero SOS
