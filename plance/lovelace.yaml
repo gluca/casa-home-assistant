@@ -618,7 +618,6 @@ views:
   icon: mdi:weather-sunny
   sections:
   - type: grid
-    column_span: 2
     cards:
     - type: heading
       heading: Riscaldamento
@@ -628,7 +627,7 @@ views:
       content: |-
         {% set nomi = {
           'sensor.stazione_meteo_indoor_temperature': 'Sottoscala',
-          'sensor.camera_da_letto_temperatura_media_camera_da_letto': 'Camera da letto',
+          'sensor.camera_da_letto_temperatura_media_camera_da_letto': 'Camera',
           'sensor.sensore_cameretta_temperatura_2': 'Cameretta',
           'sensor.sensore_salotto_temperatura_2': 'Soggiorno',
           'sensor.sensore_bagno_temperatura': 'Bagno',
@@ -643,46 +642,103 @@ views:
         {% set md = states('input_number.riscaldamento_temperatura_media') | float %}
         {% set mx = states('input_number.riscaldamento_temperatura_massima') | float %}
         {% set i = states('input_number.riscaldamento_isteresi') | float %}
-        {% set mnn = states('input_number.riscaldamento_minima_notte') | float %}
-        {% set inn = states('input_number.riscaldamento_isteresi_notte') | float %}
+        {% set pompa = states('climate.condizionatore_salotto_de_ddhfaaae_climate') %}
         {% if l %}
-        | | Ora | Stanza | Accende | Spegne |
-        |---|---|---|---|---|
-        | **Minima** | **{{ l[0].t }}°** | {{ l[0].n }} | sotto {{ mn }}° | da {{ mn + i }}° |
-        | **Media** | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** | | sotto {{ md - i }}° | da {{ md + i }}° |
-        | **Massima** | **{{ l[-1].t }}°** | {{ l[-1].n }} | riaccende sotto {{ mx - i }}° | da {{ mx }}° |
-        | **Notte 01-06** | | | sotto {{ mnn }}° | da {{ mnn + inn }}° |
-        | **Pompa soggiorno** | **{{ states('sensor.sensore_salotto_temperatura_2') }}°** | Soggiorno | sotto {{ md - i }}° | da {{ md + i }}° |
-        {% else %}
-        Nessun sensore di temperatura disponibile.
+        | | Ora | On / Off |
+        |:--|:--|:--|
+        | Min | **{{ l[0].t | round(1) }}°** {{ l[0].n }} | {{ mn }} / {{ mn + i }} |
+        | Media | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** | {{ md - i }} / {{ md + i }} |
+        | Max | **{{ l[-1].t | round(1) }}°** {{ l[-1].n }} | {{ mx - i }} / {{ mx }} |
         {% endif %}
-
-        Caldaia: **{{ 'accesa' if not is_state('climate.termostato', 'off') else 'spenta' }}** · Pompa di calore: **{{ {'heat': 'in Caldo', 'off': 'spenta'}.get(states('climate.condizionatore_salotto_de_ddhfaaae_climate'), states('climate.condizionatore_salotto_de_ddhfaaae_climate')) }}**{% if is_state('climate.condizionatore_salotto_de_ddhfaaae_climate','heat') %} a {{ state_attr('climate.condizionatore_salotto_de_ddhfaaae_climate','temperature') }}°{% endif %}
-
-        {% if not (mn + i <= md - i and md + i <= mx - i) %}⚠️ **Parametri incoerenti**: serve minima + isteresi ≤ media − isteresi e media + isteresi ≤ massima − isteresi. Il riscaldamento non si accende.{% else %}✅ Parametri coerenti{% endif %}
+        Caldaia **{{ 'accesa' if not is_state('climate.termostato', 'off') else 'spenta' }}** · Pompa **{{ 'accesa' if pompa == 'heat' else 'spenta' if pompa == 'off' else pompa }}**{% if pompa == 'heat' %} ({{ state_attr('climate.condizionatore_salotto_de_ddhfaaae_climate','temperature') | int }}°){% endif %}
+        {% if not (mn + i <= md - i and md + i <= mx - i) %}
+        ⚠️ **Parametri incoerenti**: il riscaldamento non si accende.{% endif %}
       grid_options:
         columns: full
-    - type: entities
-      title: Parametri
-      state_color: true
-      entities:
-      - entity: input_number.riscaldamento_temperatura_minima
-        name: Minima
-      - entity: input_number.riscaldamento_temperatura_media
-        name: Media (comfort)
-      - entity: input_number.riscaldamento_temperatura_massima
-        name: Massima
-      - entity: input_number.riscaldamento_isteresi
-        name: Isteresi
-      - type: divider
-      - entity: input_number.riscaldamento_minima_notte
-        name: Minima notte (01-06)
-      - entity: input_number.riscaldamento_isteresi_notte
-        name: Isteresi notte
-      - entity: input_number.riscaldamento_setpoint_pompa
-        name: Setpoint pompa di calore
+    - type: tile
+      entity: input_number.riscaldamento_temperatura_minima
+      name: Minima
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
       grid_options:
-        columns: full
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_number.riscaldamento_temperatura_media
+      name: Media
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_number.riscaldamento_temperatura_massima
+      name: Massima
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_number.riscaldamento_isteresi
+      name: Isteresi
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_number.riscaldamento_minima_notte
+      name: Min notte
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_number.riscaldamento_isteresi_notte
+      name: Ister. notte
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_number.riscaldamento_setpoint_pompa
+      name: Setp. pompa
+      hide_state: true
+      vertical: false
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: buttons
+      grid_options:
+        columns: 6
+        rows: 1
   - type: grid
     cards:
     - type: heading

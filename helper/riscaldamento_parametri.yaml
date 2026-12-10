@@ -21,6 +21,7 @@ input_number:
     initial: 18.5
     unit_of_measurement: °C
     icon: mdi:thermometer-low
+    mode: box
   riscaldamento_temperatura_media:
     name: Riscaldamento – Temperatura media (comfort)
     min: 17
@@ -29,6 +30,7 @@ input_number:
     initial: 19.5
     unit_of_measurement: °C
     icon: mdi:thermometer
+    mode: box
   riscaldamento_temperatura_massima:
     name: Riscaldamento – Temperatura massima
     min: 19
@@ -37,6 +39,7 @@ input_number:
     initial: 21
     unit_of_measurement: °C
     icon: mdi:thermometer-high
+    mode: box
   riscaldamento_isteresi:
     name: Riscaldamento – Margine isteresi
     min: 0.2
@@ -45,6 +48,7 @@ input_number:
     initial: 0.5
     unit_of_measurement: °C
     icon: mdi:arrow-expand-vertical
+    mode: box
   # Secondari: cambiano di rado
   riscaldamento_minima_notte:
     name: Riscaldamento – Minima notturna (01-06)
@@ -54,6 +58,7 @@ input_number:
     initial: 15
     unit_of_measurement: °C
     icon: mdi:weather-night
+    mode: box
   riscaldamento_isteresi_notte:
     name: Riscaldamento – Margine isteresi notturna
     min: 0.2
@@ -62,6 +67,7 @@ input_number:
     initial: 1
     unit_of_measurement: °C
     icon: mdi:weather-night
+    mode: box
   riscaldamento_setpoint_pompa:
     name: Riscaldamento – Setpoint pompa di calore
     min: 18
@@ -70,3 +76,4 @@ input_number:
     initial: 24
     unit_of_measurement: °C
     icon: mdi:heat-pump
+    mode: box
