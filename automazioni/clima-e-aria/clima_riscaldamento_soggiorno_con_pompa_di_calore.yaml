@@ -1,15 +1,23 @@
 # Clima – Riscaldamento soggiorno con pompa di calore
 # Entità: automation.clima_riscaldamento_soggiorno_con_pompa_di_calore
+# Parametri: helper input_number.riscaldamento_* (vedi helper/riscaldamento_parametri.yaml)
+#
+# Il sensore interno della pompa legge 5-6° in più del soggiorno (25° contro 19,3°): con setpoint 21 la pompa
+# crede di essere già calda e gira quasi a vuoto. Per questo il setpoint è un parametro a parte (24°) e a
+# fermarla è Home Assistant, in base al sensore del soggiorno.
 
 id: riscaldamento_soggiorno_pompa_di_calore
 alias: Clima – Riscaldamento soggiorno con pompa di calore
-description: Pompa di calore TCL del soggiorno in Caldo a 21° quando il soggiorno è sotto 20° e c'è qualcuno in casa (non
-  di notte, 01:00-06:00). Spegne a 21°, senza nessuno in casa o di notte.
+description: 'Pompa di calore TCL del soggiorno in Caldo quando il soggiorno è sotto media - isteresi e c''è qualcuno
+  in casa (non di notte, 01-06). Spegne quando il soggiorno arriva a media + isteresi, senza nessuno in casa o di notte.
+  Tocca la pompa solo se è spenta o in Caldo.'
 triggers:
 - trigger: state
   entity_id:
   - sensor.sensore_salotto_temperatura_2
   - sensor.qualcuno_in_casa
+  - input_number.riscaldamento_temperatura_media
+  - input_number.riscaldamento_isteresi
 - trigger: homeassistant
   event: start
 - trigger: time
@@ -19,16 +27,13 @@ triggers:
 - trigger: time_pattern
   minutes: /15
 conditions:
-- condition: template
-  value_template: '{{ soggiorno is number }}'
+- '{{ soggiorno is number }}'
 actions:
 - choose:
   - alias: Spegni
     conditions:
-    - condition: template
-      value_template: '{{ in_caldo }}'
-    - condition: template
-      value_template: '{{ soggiorno >= 20 or notte or not in_casa }}'
+    - '{{ in_caldo }}'
+    - '{{ soggiorno >= t_media + isteresi or notte or not in_casa }}'
     sequence:
     - action: climate.turn_off
       target:
@@ -41,10 +46,8 @@ actions:
         message: Pompa di calore soggiorno spenta (soggiorno {{ soggiorno }}°)
   - alias: Accendi in Caldo
     conditions:
-    - condition: template
-      value_template: '{{ spenta }}'
-    - condition: template
-      value_template: '{{ soggiorno < 18 and in_casa and not notte }}'
+    - '{{ spenta }}'
+    - '{{ soggiorno < t_media - isteresi and in_casa and not notte }}'
     sequence:
     - action: climate.set_hvac_mode
       target:
@@ -55,14 +58,17 @@ actions:
       target:
         entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
       data:
-        temperature: 21
+        temperature: '{{ setpoint }}'
     - action: notify.mobile_app_s25_di_gluca
       data:
-        message: Pompa di calore soggiorno accesa in Caldo a 21° (soggiorno {{ soggiorno }}°)
+        message: Pompa di calore soggiorno accesa in Caldo a {{ setpoint }}° (soggiorno {{ soggiorno }}°, si spegne a {{ t_media + isteresi }}°)
     - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
       data:
-        message: Pompa di calore soggiorno accesa in Caldo a 21° (soggiorno {{ soggiorno }}°)
+        message: Pompa di calore soggiorno accesa in Caldo a {{ setpoint }}° (soggiorno {{ soggiorno }}°, si spegne a {{ t_media + isteresi }}°)
 variables:
+  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(20) }}'
+  isteresi: '{{ states(''input_number.riscaldamento_isteresi'') | float(0.5) }}'
+  setpoint: '{{ states(''input_number.riscaldamento_setpoint_pompa'') | float(24) | int }}'
   soggiorno: '{{ states(''sensor.sensore_salotto_temperatura_2'') | float(none) }}'
   in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
   notte: '{{ 1 <= now().hour < 6 }}'

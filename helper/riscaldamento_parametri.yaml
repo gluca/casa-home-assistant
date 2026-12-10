@@ -1,0 +1,63 @@
+# Parametri del riscaldamento (helper "Numero" creati dall'interfaccia di Home Assistant)
+# Si cambiano da Impostazioni > Dispositivi e servizi > Helper, oppure dalla plancia.
+# Questo file è la documentazione: gli helper vivono in Home Assistant (non in configuration.yaml); "initial" = valore proposto.
+# Le due automazioni del riscaldamento li rileggono subito a ogni modifica.
+#
+# Regola unica per l'isteresi (I = margine isteresi):
+#   MINIMA   accende se una stanza scende sotto MINIMA,          spegne quando tutte sono ad almeno MINIMA + I
+#   MEDIA    accende se la media è sotto MEDIA - I (di giorno, in casa), spegne quando arriva a MEDIA + I
+#   MASSIMA  spegne se una stanza arriva a MASSIMA,                riaccende solo quando tutte sono sotto MASSIMA - I
+# Perché le fasce non si sovrappongano deve valere:
+#   MINIMA + I <= MEDIA - I   e   MEDIA + I <= MASSIMA - I
+# Se non vale, le automazioni non accendono nulla (spengono soltanto) e mandano un avviso.
+
+input_number:
+  riscaldamento_temperatura_minima:
+    name: Riscaldamento – Temperatura minima
+    min: 15
+    max: 22
+    step: 0.5
+    initial: 19
+    unit_of_measurement: °C
+    icon: mdi:thermometer-low
+  riscaldamento_temperatura_media:
+    name: Riscaldamento – Temperatura media (comfort)
+    min: 17
+    max: 23
+    step: 0.5
+    initial: 20
+    unit_of_measurement: °C
+    icon: mdi:thermometer
+  riscaldamento_temperatura_massima:
+    name: Riscaldamento – Temperatura massima
+    min: 19
+    max: 25
+    step: 0.5
+    initial: 21
+    unit_of_measurement: °C
+    icon: mdi:thermometer-high
+  riscaldamento_isteresi:
+    name: Riscaldamento – Margine isteresi
+    min: 0.2
+    max: 2
+    step: 0.1
+    initial: 0.5
+    unit_of_measurement: °C
+    icon: mdi:arrow-expand-vertical
+  # Secondari: cambiano di rado
+  riscaldamento_minima_notte:
+    name: Riscaldamento – Minima notturna (01-06)
+    min: 10
+    max: 19
+    step: 0.5
+    initial: 15
+    unit_of_measurement: °C
+    icon: mdi:weather-night
+  riscaldamento_setpoint_pompa:
+    name: Riscaldamento – Setpoint pompa di calore
+    min: 18
+    max: 28
+    step: 1
+    initial: 24
+    unit_of_measurement: °C
+    icon: mdi:heat-pump

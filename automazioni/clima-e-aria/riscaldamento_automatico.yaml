@@ -1,16 +1,25 @@
 # Clima – Riscaldamento automatico
 # Entità: automation.riscaldamento_automatico
+# Parametri: helper input_number.riscaldamento_* (vedi helper/riscaldamento_parametri.yaml)
 
 id: '1739178013118'
 alias: Clima – Riscaldamento automatico
-description: 'Giorno: nessuna stanza sotto 19°, comfort 20-21°, mai oltre 22°. Notte (01:00-06:00): comfort notturno 15°,
-  accende solo se una stanza scende sotto 15° e spegne quando tutte sono almeno a 15,5°. Esclusa la camera di Gioele.'
+description: 'Caldaia (climate.termostato) comandata dai parametri input_number.riscaldamento_*. Accende se una stanza
+  è sotto la minima, o di giorno con qualcuno in casa se la media è sotto media - isteresi. Spegne quando tutte sono
+  ad almeno minima + isteresi e la media è ad almeno media + isteresi (di notte o senza nessuno basta la minima).
+  Spegne sempre se una stanza arriva alla massima e non riaccende finché tutte non sono sotto massima - isteresi.
+  Notte 01-06: minima notturna al posto della minima, niente comfort. Esclusa la camera di Gioele.'
 triggers:
 - trigger: state
   entity_id:
   - sensor.temperatura_minima_interna
   - sensor.t_media_interna
   - sensor.qualcuno_in_casa
+  - input_number.riscaldamento_temperatura_minima
+  - input_number.riscaldamento_temperatura_media
+  - input_number.riscaldamento_temperatura_massima
+  - input_number.riscaldamento_isteresi
+  - input_number.riscaldamento_minima_notte
 - trigger: homeassistant
   event: start
 - trigger: time
@@ -23,11 +32,8 @@ actions:
 - choose:
   - alias: Spegni
     conditions:
-    - condition: template
-      value_template: '{{ acceso }}'
-    - condition: template
-      value_template: '{{ massima >= 21.0 or (minima >= soglia_minima + margine and (media >= 19 or notte or not in_casa))
-        }}'
+    - '{{ acceso }}'
+    - '{{ massima >= t_max or (minima >= soglia_minima + isteresi and (media >= t_media + isteresi or notte or not in_casa)) }}'
     sequence:
     - action: climate.turn_off
       target:
@@ -38,31 +44,41 @@ actions:
     - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
       data:
         message: Riscaldamento spento (min {{ minima }}°, media {{ media }}°, max {{ massima }}°)
+  - alias: Parametri incoerenti, non accendo
+    conditions:
+    - '{{ not acceso and not parametri_ok }}'
+    - '{{ trigger.platform == ''state'' and trigger.entity_id.startswith(''input_number.'') }}'
+    sequence:
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: 'Riscaldamento: parametri incoerenti, serve minima + isteresi <= media - isteresi e media + isteresi <= massima - isteresi (ora {{ t_min }} / {{ t_media }} / {{ t_max }}, isteresi {{ isteresi }})'
   - alias: Accendi
     conditions:
-    - condition: template
-      value_template: '{{ not acceso }}'
-    - condition: template
-      value_template: '{{ massima < 20 }}'
-    - condition: template
-      value_template: '{{ minima < soglia_minima or (media < 19 and in_casa and not notte) }}'
+    - '{{ not acceso and parametri_ok }}'
+    - '{{ massima < t_max - isteresi }}'
+    - '{{ minima < soglia_minima or (media < t_media - isteresi and in_casa and not notte) }}'
     sequence:
     - action: climate.turn_on
       target:
         entity_id: climate.termostato
-      data: {}
     - action: climate.set_temperature
       target:
         entity_id: climate.termostato
       data:
-        temperature: 22
+        temperature: '{{ t_max | round(0) }}'
     - action: notify.mobile_app_s25_di_gluca
       data:
-        message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°)
+        message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°, max {{ massima }}°)
     - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
       data:
-        message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°)
+        message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°, max {{ massima }}°)
 variables:
+  t_min: '{{ states(''input_number.riscaldamento_temperatura_minima'') | float(19) }}'
+  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(20) }}'
+  t_max: '{{ states(''input_number.riscaldamento_temperatura_massima'') | float(21) }}'
+  isteresi: '{{ states(''input_number.riscaldamento_isteresi'') | float(0.5) }}'
+  t_min_notte: '{{ states(''input_number.riscaldamento_minima_notte'') | float(15) }}'
+  parametri_ok: '{{ t_min + isteresi <= t_media - isteresi and t_media + isteresi <= t_max - isteresi }}'
   temperature: |
     {{ state_attr('sensor.temperatura_minima_interna', 'entity_id')
        | reject('eq', 'sensor.sensore_camera_di_gioele_temperatura')
@@ -73,7 +89,6 @@ variables:
   in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
   notte: '{{ 1 <= now().hour < 6 }}'
   acceso: '{{ not is_state(''climate.termostato'', ''off'') }}'
-  soglia_minima: '{{ 15 if notte else 19 }}'
-  margine: '{{ 1.0 if notte else 0.5 }}'
+  soglia_minima: '{{ t_min_notte if notte else t_min }}'
 mode: queued
 max: 3
