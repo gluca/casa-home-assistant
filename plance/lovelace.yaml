@@ -649,7 +649,7 @@ views:
         | | Ora | Stanza | Accende | Spegne |
         |---|---|---|---|---|
         | **Minima** | **{{ l[0].t }}°** | {{ l[0].n }} | sotto {{ mn }}° | da {{ mn + i }}° |
-        | **Media** | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** | media di {{ l | map(attribute='n') | sort | join(', ') }} | sotto {{ md - i }}° | da {{ md + i }}° |
+        | **Media** | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** | | sotto {{ md - i }}° | da {{ md + i }}° |
         | **Massima** | **{{ l[-1].t }}°** | {{ l[-1].n }} | riaccende sotto {{ mx - i }}° | da {{ mx }}° |
         | **Notte 01-06** | | | sotto {{ mnn }}° | da {{ mnn + inn }}° |
         | **Pompa soggiorno** | **{{ states('sensor.sensore_salotto_temperatura_2') }}°** | Soggiorno | sotto {{ md - i }}° | da {{ md + i }}° |
@@ -660,8 +660,6 @@ views:
         Caldaia: **{{ 'accesa' if not is_state('climate.termostato', 'off') else 'spenta' }}** · Pompa di calore: **{{ {'heat': 'in Caldo', 'off': 'spenta'}.get(states('climate.condizionatore_salotto_de_ddhfaaae_climate'), states('climate.condizionatore_salotto_de_ddhfaaae_climate')) }}**{% if is_state('climate.condizionatore_salotto_de_ddhfaaae_climate','heat') %} a {{ state_attr('climate.condizionatore_salotto_de_ddhfaaae_climate','temperature') }}°{% endif %}
 
         {% if not (mn + i <= md - i and md + i <= mx - i) %}⚠️ **Parametri incoerenti**: serve minima + isteresi ≤ media − isteresi e media + isteresi ≤ massima − isteresi. Il riscaldamento non si accende.{% else %}✅ Parametri coerenti{% endif %}
-
-        Tutte le stanze: {% for x in l | sort(attribute='n') %}{{ x.n }} {{ x.t }}°{{ ' · ' if not loop.last }}{% endfor %}
       grid_options:
         columns: full
     - type: entities
