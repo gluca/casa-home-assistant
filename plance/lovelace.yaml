@@ -618,6 +618,74 @@ views:
   icon: mdi:weather-sunny
   sections:
   - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: Riscaldamento
+      heading_style: title
+      icon: mdi:radiator
+    - type: markdown
+      content: |-
+        {% set nomi = {
+          'sensor.stazione_meteo_indoor_temperature': 'Sottoscala',
+          'sensor.camera_da_letto_temperatura_media_camera_da_letto': 'Camera da letto',
+          'sensor.sensore_cameretta_temperatura_2': 'Cameretta',
+          'sensor.sensore_salotto_temperatura_2': 'Soggiorno',
+          'sensor.sensore_bagno_temperatura': 'Bagno',
+          'sensor.sensore_cucina_temperatura': 'Cucina',
+          'sensor.sensore_bagno_mansarda_temperatura': 'Bagno mansarda' } %}
+        {% set ns = namespace(l=[]) %}
+        {% for e in state_attr('sensor.temperatura_minima_interna', 'entity_id') | reject('eq', 'sensor.sensore_camera_di_gioele_temperatura') %}
+        {% if states(e) | is_number %}{% set ns.l = ns.l + [{'n': nomi.get(e, state_attr(e, 'friendly_name')), 't': states(e) | float}] %}{% endif %}
+        {% endfor %}
+        {% set l = ns.l | sort(attribute='t') %}
+        {% set mn = states('input_number.riscaldamento_temperatura_minima') | float %}
+        {% set md = states('input_number.riscaldamento_temperatura_media') | float %}
+        {% set mx = states('input_number.riscaldamento_temperatura_massima') | float %}
+        {% set i = states('input_number.riscaldamento_isteresi') | float %}
+        {% set mnn = states('input_number.riscaldamento_minima_notte') | float %}
+        {% set inn = states('input_number.riscaldamento_isteresi_notte') | float %}
+        {% if l %}
+        | | Ora | Stanza | Accende | Spegne |
+        |---|---|---|---|---|
+        | **Minima** | **{{ l[0].t }}°** | {{ l[0].n }} | sotto {{ mn }}° | da {{ mn + i }}° |
+        | **Media** | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** | media di {{ l | map(attribute='n') | sort | join(', ') }} | sotto {{ md - i }}° | da {{ md + i }}° |
+        | **Massima** | **{{ l[-1].t }}°** | {{ l[-1].n }} | riaccende sotto {{ mx - i }}° | da {{ mx }}° |
+        | **Notte 01-06** | | | sotto {{ mnn }}° | da {{ mnn + inn }}° |
+        | **Pompa soggiorno** | **{{ states('sensor.sensore_salotto_temperatura_2') }}°** | Soggiorno | sotto {{ md - i }}° | da {{ md + i }}° |
+        {% else %}
+        Nessun sensore di temperatura disponibile.
+        {% endif %}
+
+        Caldaia: **{{ 'accesa' if not is_state('climate.termostato', 'off') else 'spenta' }}** · Pompa di calore: **{{ {'heat': 'in Caldo', 'off': 'spenta'}.get(states('climate.condizionatore_salotto_de_ddhfaaae_climate'), states('climate.condizionatore_salotto_de_ddhfaaae_climate')) }}**{% if is_state('climate.condizionatore_salotto_de_ddhfaaae_climate','heat') %} a {{ state_attr('climate.condizionatore_salotto_de_ddhfaaae_climate','temperature') }}°{% endif %}
+
+        {% if not (mn + i <= md - i and md + i <= mx - i) %}⚠️ **Parametri incoerenti**: serve minima + isteresi ≤ media − isteresi e media + isteresi ≤ massima − isteresi. Il riscaldamento non si accende.{% else %}✅ Parametri coerenti{% endif %}
+
+        Tutte le stanze: {% for x in l | sort(attribute='n') %}{{ x.n }} {{ x.t }}°{{ ' · ' if not loop.last }}{% endfor %}
+      grid_options:
+        columns: full
+    - type: entities
+      title: Parametri
+      state_color: true
+      entities:
+      - entity: input_number.riscaldamento_temperatura_minima
+        name: Minima
+      - entity: input_number.riscaldamento_temperatura_media
+        name: Media (comfort)
+      - entity: input_number.riscaldamento_temperatura_massima
+        name: Massima
+      - entity: input_number.riscaldamento_isteresi
+        name: Isteresi
+      - type: divider
+      - entity: input_number.riscaldamento_minima_notte
+        name: Minima notte (01-06)
+      - entity: input_number.riscaldamento_isteresi_notte
+        name: Isteresi notte
+      - entity: input_number.riscaldamento_setpoint_pompa
+        name: Setpoint pompa di calore
+      grid_options:
+        columns: full
+  - type: grid
     cards:
     - type: heading
       heading: Nuova sezione
