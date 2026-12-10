@@ -302,7 +302,7 @@ views:
         columns: 4
       vertical: true
     - type: tile
-      entity: device_tracker.orologio_gianluca
+      entity: device_tracker.orologio_gianluca_2
       name: Orologio in casa (indossato)
       grid_options:
         columns: 12

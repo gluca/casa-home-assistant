@@ -1,0 +1,12 @@
+# Helper template "Orologio Gianluca" (Impostazioni > Dispositivi e servizi > Helper, tipo Template > Device tracker)
+# Entità: device_tracker.orologio_gianluca_2 (usata dalla persona Gianluca)
+# Sostituisce la vecchia automazione "Presenza – Orologio di Gianluca in casa solo se indossato", che usava
+# l'azione device_tracker.see, deprecata (smette di funzionare con HA 2027.5).
+# In casa solo se il beacon Bluetooth del Galaxy Watch5 è ricevuto e l'orologio è al polso.
+#
+# Il vecchio device_tracker.orologio_gianluca resta in known_devices.yaml ma non è più usato da nulla.
+
+name: Orologio Gianluca
+in_zones: >-
+  {{ ['zone.home'] if is_state('device_tracker.galaxy_watch5_beacon', 'home')
+     and is_state('binary_sensor.galaxy_watch5_pro_p9ew_on_body_sensor', 'on') else [] }}
