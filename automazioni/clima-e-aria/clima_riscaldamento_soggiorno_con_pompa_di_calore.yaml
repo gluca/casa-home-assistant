@@ -19,13 +19,16 @@ triggers:
 - trigger: time_pattern
   minutes: /15
 conditions:
-- '{{ soggiorno is number }}'
+- condition: template
+  value_template: '{{ soggiorno is number }}'
 actions:
 - choose:
   - alias: Spegni
     conditions:
-    - '{{ in_caldo }}'
-    - '{{ soggiorno >= 21 or notte or not in_casa }}'
+    - condition: template
+      value_template: '{{ in_caldo }}'
+    - condition: template
+      value_template: '{{ soggiorno >= 20 or notte or not in_casa }}'
     sequence:
     - action: climate.turn_off
       target:
@@ -38,8 +41,10 @@ actions:
         message: Pompa di calore soggiorno spenta (soggiorno {{ soggiorno }}°)
   - alias: Accendi in Caldo
     conditions:
-    - '{{ spenta }}'
-    - '{{ soggiorno < 20 and in_casa and not notte }}'
+    - condition: template
+      value_template: '{{ spenta }}'
+    - condition: template
+      value_template: '{{ soggiorno < 18 and in_casa and not notte }}'
     sequence:
     - action: climate.set_hvac_mode
       target:
