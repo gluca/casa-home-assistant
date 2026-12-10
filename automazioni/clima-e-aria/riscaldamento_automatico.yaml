@@ -8,7 +8,7 @@ description: 'Caldaia (climate.termostato) comandata dai parametri input_number.
   è sotto la minima, o di giorno con qualcuno in casa se la media è sotto media - isteresi. Spegne quando tutte sono
   ad almeno minima + isteresi e la media è ad almeno media + isteresi (di notte o senza nessuno basta la minima).
   Spegne sempre se una stanza arriva alla massima e non riaccende finché tutte non sono sotto massima - isteresi.
-  Notte 01-06: minima notturna al posto della minima, niente comfort. Esclusa la camera di Gioele.'
+  Notte 01-06: minima notturna con il suo margine di isteresi al posto della minima, niente comfort. Esclusa la camera di Gioele.'
 triggers:
 - trigger: state
   entity_id:
@@ -20,6 +20,7 @@ triggers:
   - input_number.riscaldamento_temperatura_massima
   - input_number.riscaldamento_isteresi
   - input_number.riscaldamento_minima_notte
+  - input_number.riscaldamento_isteresi_notte
 - trigger: homeassistant
   event: start
 - trigger: time
@@ -33,7 +34,7 @@ actions:
   - alias: Spegni
     conditions:
     - '{{ acceso }}'
-    - '{{ massima >= t_max or (minima >= soglia_minima + isteresi and (media >= t_media + isteresi or notte or not in_casa)) }}'
+    - '{{ massima >= t_max or (minima >= soglia_minima + margine_minima and (media >= t_media + isteresi or notte or not in_casa)) }}'
     sequence:
     - action: climate.turn_off
       target:
@@ -73,10 +74,11 @@ actions:
       data:
         message: Riscaldamento acceso (min {{ minima }}°, media {{ media }}°, max {{ massima }}°)
 variables:
-  t_min: '{{ states(''input_number.riscaldamento_temperatura_minima'') | float(19) }}'
-  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(20) }}'
+  t_min: '{{ states(''input_number.riscaldamento_temperatura_minima'') | float(18.5) }}'
+  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(19.5) }}'
   t_max: '{{ states(''input_number.riscaldamento_temperatura_massima'') | float(21) }}'
   isteresi: '{{ states(''input_number.riscaldamento_isteresi'') | float(0.5) }}'
+  isteresi_notte: '{{ states(''input_number.riscaldamento_isteresi_notte'') | float(1) }}'
   t_min_notte: '{{ states(''input_number.riscaldamento_minima_notte'') | float(15) }}'
   parametri_ok: '{{ t_min + isteresi <= t_media - isteresi and t_media + isteresi <= t_max - isteresi }}'
   temperature: |
@@ -90,5 +92,6 @@ variables:
   notte: '{{ 1 <= now().hour < 6 }}'
   acceso: '{{ not is_state(''climate.termostato'', ''off'') }}'
   soglia_minima: '{{ t_min_notte if notte else t_min }}'
+  margine_minima: '{{ isteresi_notte if notte else isteresi }}'
 mode: queued
 max: 3

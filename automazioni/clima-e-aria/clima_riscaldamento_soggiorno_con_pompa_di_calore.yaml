@@ -66,7 +66,7 @@ actions:
       data:
         message: Pompa di calore soggiorno accesa in Caldo a {{ setpoint }}° (soggiorno {{ soggiorno }}°, si spegne a {{ t_media + isteresi }}°)
 variables:
-  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(20) }}'
+  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(19.5) }}'
   isteresi: '{{ states(''input_number.riscaldamento_isteresi'') | float(0.5) }}'
   setpoint: '{{ states(''input_number.riscaldamento_setpoint_pompa'') | float(24) | int }}'
   soggiorno: '{{ states(''sensor.sensore_salotto_temperatura_2'') | float(none) }}'
