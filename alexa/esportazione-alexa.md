@@ -5,7 +5,7 @@ Le credenziali presenti in `alexa.yaml` (client_id e client_secret) non sono rip
 
 ## 1. Entità esposte da Home Assistant ad Alexa
 
-Sono 57 entità in `filter.include_entities`. Nome Alexa è il nome impostato in `entity_config`, altrimenti Alexa usa il nome dell'entità.
+Sono 55 entità in `filter.include_entities`. Nome Alexa è il nome impostato in `entity_config`, altrimenti Alexa usa il nome dell'entità.
 
 | Nome in Alexa | Entità | Dominio | Stanza | Integrazione | Stato | Note |
 |---|---|---|---|---|---|---|
@@ -61,11 +61,9 @@ Sono 57 entità in `filter.include_entities`. Nome Alexa è il nome impostato in
 | Giardino Laterale | `light.giardino_laterale` | light | Giardino laterale | zha | off |  |
 | Camminamento Giardino | `light.camminamento` | light | Giardino laterale | switch_as_x | off |  |
 | Kegerator | `switch.keerator_main` | switch | Giardino Retro | meross_lan | off |  |
-| Rack Capanno | `switch.rack_capanno_presa_1` | switch | Capanno | tuya | on |  |
 | Dissalatore 1 | `switch.wifi_switch_2ch_switch_1` | switch | – | tuya | off |  |
 | Dissalatore 2 | `switch.wifi_switch_2ch_switch_2` | switch | – | tuya | off |  |
 | Temperatura Minima Interna | `sensor.temperatura_minima_interna` | sensor | – | min_max | 19.54 |  |
-| Consumo Lavatrice | `sensor.meter_lavatrice_potenza` | sensor | Giardino Retro | zha | 0.0 |  |
 
 Modifiche rispetto al file precedente:
 
@@ -73,7 +71,8 @@ Modifiche rispetto al file precedente:
 - Kegerator: esposto quello Meross (`switch.keerator_main`) al posto di quello Zigbee, non disponibile.
 - La finestra Zigbee della camera da letto ora si chiama "Finestra della camera da letto": il nome "Serranda della camera da letto" va alla serranda Tuya.
 - Aggiunti i dispositivi che prima Alexa vedeva solo dalle skill, e le scene Tuya del garage.
-- Non esposti: Telecomando Autopilota e rack sottoscala (non disponibili in HA), scene Tuya di servizio (ferma serranda, spegni dopo 1 secondo).
+- Esclusi per scelta di Gianluca: presa rack sottoscala, presa rack capanno, consumo lavatrice.
+- Non esposti: Telecomando Autopilota (non disponibile in HA), scene Tuya di servizio (ferma serranda, spegni dopo 1 secondo).
 - Restano in Alexa con la loro skill: Comelit (nessuna integrazione HA) e i dispositivi di Silvana.
 
 ## 2. Scene, script e pulsanti che Alexa potrebbe usare
@@ -130,8 +129,8 @@ Copertura: **esposto** = già esposto da HA, **stesso dispositivo** = un'altra e
 | Smart Life / Tuya | Channel 3 | `switch.luci_piano_terra_cucina` | – | off | stesso dispositivo |
 | Smart Life / Tuya | luci piano terra | `switch.luci_piano_terra_interruttore` | Soggiorno | off | solo skill |
 | Smart Life / Tuya | Channel 2 | `switch.luci_piano_terra_interruttore_2` | – | off | stesso dispositivo |
-| Smart Life / Tuya | rack capanno | `switch.rack_capanno_presa_1` | Capanno | on | esposto |
-| Smart Life / Tuya | rack sottoscala | `switch.rack_server_e_nas_socket_1` | Sottoscala | unavailable | solo skill |
+| Smart Life / Tuya | rack capanno | `switch.rack_capanno_presa_1` | Capanno | on | escluso (scelta) |
+| Smart Life / Tuya | rack sottoscala | `switch.rack_server_e_nas_socket_1` | Sottoscala | unavailable | escluso (scelta) |
 | Smart Life / Tuya | Channel 1 | `switch.salotto` | – | off | stesso dispositivo |
 | Smart Life / Tuya | comandiDissalatore | `switch.wifi_switch_2ch_interruttore` | – | off | solo skill |
 | Smart Life / Tuya | Channel 1 | `switch.wifi_switch_2ch_switch_1` | – | off | esposto |
@@ -149,6 +148,8 @@ Copertura: **esposto** = già esposto da HA, **stesso dispositivo** = un'altra e
 | Meross | Luci di natale | `switch.smart_switch_24121018211774513701c4e7ae118364_outlet` | Giardino fronte | on | stesso dispositivo |
 | Xiaomi Home / Roborock | Roborock Qrevo | `vacuum.roborock_de_692409418_a75` | Soggiorno | unavailable | esposto |
 | TCL Home | Condizionatore salotto | `climate.condizionatore_salotto_de_ddhfaaae_climate` | Soggiorno | off | esposto |
+| Nuki | Porta di Casa | `lock.porta_di_casa` | Soggiorno | locked | esposto |
+| eWeLink / Sonoff | Interruttore Differenziale Generale | `switch.sonoff_10016fd9ec` | Sottoscala | on | esposto |
 | Nuki | Porta di Casa | `lock.porta_di_casa` | Soggiorno | locked | esposto |
 | eWeLink / Sonoff | Interruttore Differenziale Generale | `switch.sonoff_10016fd9ec` | Sottoscala | on | esposto |
 

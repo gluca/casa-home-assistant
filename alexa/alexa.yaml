@@ -86,13 +86,11 @@ smart_home:
       - switch.keerator_main                        # Kegerator (Meross)
 
       # --- Tecnica ---
-      - switch.rack_capanno_presa_1                 # (Tuya)
       - switch.wifi_switch_2ch_switch_1             # Dissalatore (Tuya)
       - switch.wifi_switch_2ch_switch_2
 
       # --- Sensori ---
       - sensor.temperatura_minima_interna
-      - sensor.meter_lavatrice_potenza
 
   entity_config:
     # Piano terra
@@ -186,10 +184,8 @@ smart_home:
       display_categories: SWITCH
 
     # Tecnica
-    switch.rack_capanno_presa_1: {name: "Rack Capanno", display_categories: SMARTPLUG}
     switch.wifi_switch_2ch_switch_1: {name: "Dissalatore 1", display_categories: SWITCH}
     switch.wifi_switch_2ch_switch_2: {name: "Dissalatore 2", display_categories: SWITCH}
 
     # Sensori
     sensor.temperatura_minima_interna: {name: "Temperatura Minima Interna", display_categories: TEMPERATURE_SENSOR}
-    sensor.meter_lavatrice_potenza: {name: "Consumo Lavatrice", display_categories: OTHER}
