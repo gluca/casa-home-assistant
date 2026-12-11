@@ -1,0 +1,191 @@
+# Alexa – dispositivi che Home Assistant espone ad Alexa
+# File: /config/alexa.yaml (incluso da configuration.yaml)
+#
+# Le credenziali NON sono in questo file del repo: in HA restano le due righe
+# client_id e client_secret originali (oppure !secret, vedi sotto).
+# Dopo una modifica: riavviare HA, poi in Alexa "Rileva dispositivi".
+#
+# Struttura:
+#   include_entities  = cosa vede Alexa, raggruppato per zona
+#   entity_config     = nome con cui Alexa lo chiama e tipo di dispositivo
+
+smart_home:
+  locale: it-IT
+
+  # Proactive Events
+  endpoint: https://api.eu.amazonalexa.com/v3/events
+  client_id: !secret alexa_client_id
+  client_secret: !secret alexa_client_secret
+
+  filter:
+    include_entities:
+      # --- Piano terra ---
+      - light.luci_piano_terra_interruttore_salotto # Luce Salotto (Tuya)
+      - light.luci_piano_terra_camino               # Luce Camino (Tuya)
+      - light.cucina                                # Cucina (gruppo)
+      - light.cucina_lato_piano_cottura
+      - light.cucina_lato_tavolo                    # (Tuya)
+      - light.albero_di_natale_outlet               # (Meross)
+      - climate.termostato                          # (Tuya)
+      - climate.condizionatore_salotto_de_ddhfaaae_climate # (TCL)
+      - climate.valvola_soggiorno                   # (Meross)
+      - climate.valvola_cucina                      # (Meross)
+      - vacuum.roborock_de_692409418_a75            # (Xiaomi)
+      - lock.porta_di_casa                          # (Nuki)
+      - light.interruttore_bagno_light_1            # Luce Bagno
+      - light.interruttore_bagno_light_2            # Aspiratore Bagno
+
+      # --- Scale e sottoscala ---
+      - light.gruppo_scale
+      - light.sottoscala_light
+      - switch.sonoff_10016fd9ec                    # Interruttore generale (Sonoff)
+
+      # --- Camera da letto ---
+      - light.plafoniera_camera_light
+      - light.led_light
+      - light.cabina_armadio_outlet
+      - cover.finestra_camera_da_letto_cover        # finestra (Zigbee)
+      - cover.serranda_camera_da_letto              # serranda (Tuya)
+      - switch.antizanzare_outlet                   # (Meross)
+      - climate.valvola_camera_da_letto             # (Meross)
+
+      # --- Cameretta e studio ---
+      - light.luce_cameretta_light
+      - switch.echo_dot_cameretta_ultrasound_motion # switch virtuale per routine
+      - light.studio_2
+
+      # --- Mansarda ---
+      - light.plafoniera_mansarda                   # Camera di Gioele
+      - cover.finestra_gioele_cover
+      - cover.serranda_gioele                       # (Tuya)
+      - climate.valvola_mansarda                    # (Meross)
+      - light.plafoniera_light                      # Bagno mansarda
+      - cover.finestra_bagno_cover
+
+      # --- Garage e cancelli ---
+      - switch.esphome_web_5f939c_pulsante_1        # Cancelletto (ESPHome)
+      - switch.apricancelli_switch_2                # Cancello Garage (Tuya)
+      - switch.apricancelli_switch_1                # Cancello Carraio (Tuya)
+      - cover.serranda_garage_curtain               # (Tuya)
+      - light.lampada_pixar_outlet                  # (Meross)
+      - light.smart_switch_2203014780849990870948e1e98ad3c0_outlet # led garage (Meross)
+      - scene.apri_il_garage                        # scene Tuya
+      - scene.chiudi_il_garage
+      - scene.ferma_il_garage
+
+      # --- Esterno ---
+      - light.interruttore_portone_luce1            # Luce Portone
+      - light.patio_fronte
+      - light.luci_di_natale_outlet                 # (Meross)
+      - light.patio_retro
+      - light.luci_retro
+      - light.dimmer_pergola
+      - light.tavolo_giardino
+      - light.giardino_laterale
+      - light.camminamento
+      - switch.keerator_main                        # Kegerator (Meross)
+
+      # --- Tecnica ---
+      - switch.wifi_switch_2ch_switch_1             # Dissalatore (Tuya)
+      - switch.wifi_switch_2ch_switch_2
+
+      # --- Sensori ---
+      - sensor.temperatura_minima_interna
+
+  entity_config:
+    # Piano terra
+    light.luci_piano_terra_interruttore_salotto: {name: "Luce Salotto", display_categories: LIGHT}
+    light.luci_piano_terra_camino: {name: "Luce Camino", display_categories: LIGHT}
+    light.cucina: {name: "Cucina", display_categories: LIGHT}
+    light.cucina_lato_piano_cottura: {name: "Cucina Lato Piano Cottura", display_categories: LIGHT}
+    light.cucina_lato_tavolo: {name: "Cucina Lato Tavolo", display_categories: LIGHT}
+    light.albero_di_natale_outlet: {name: "Albero di Natale", display_categories: LIGHT}
+    climate.termostato: {name: "Termostato", display_categories: THERMOSTAT}
+    climate.condizionatore_salotto_de_ddhfaaae_climate: {name: "Condizionatore", display_categories: THERMOSTAT}
+    climate.valvola_soggiorno: {name: "Valvola Soggiorno", display_categories: THERMOSTAT}
+    climate.valvola_cucina: {name: "Valvola Cucina", display_categories: THERMOSTAT}
+    vacuum.roborock_de_692409418_a75: {name: "Robot Aspirapolvere"}
+    lock.porta_di_casa: {name: "Porta di Casa", display_categories: SMARTLOCK}
+    light.interruttore_bagno_light_1: {name: "Luce Bagno", display_categories: LIGHT}
+    light.interruttore_bagno_light_2: {name: "Aspiratore Bagno", display_categories: SWITCH}
+
+    # Scale e sottoscala
+    light.gruppo_scale: {name: "Scale", display_categories: LIGHT}
+    light.sottoscala_light: {name: "Sottoscala", display_categories: LIGHT}
+    switch.sonoff_10016fd9ec: {name: "Interruttore Generale", display_categories: SWITCH}
+
+    # Camera da letto
+    light.plafoniera_camera_light: {name: "Plafoniera Camera", display_categories: LIGHT}
+    light.led_light: {name: "Led Camera da letto", display_categories: LIGHT}
+    light.cabina_armadio_outlet: {name: "Cabina Armadio", display_categories: LIGHT}
+    cover.finestra_camera_da_letto_cover:
+      name: "Finestra della camera da letto"
+      description: "Finestra della camera da letto di Gianluca"
+      display_categories: EXTERIOR_BLIND
+    cover.serranda_camera_da_letto:
+      name: "Serranda della camera da letto"
+      description: "Serranda della camera da letto di Gianluca"
+      display_categories: EXTERIOR_BLIND
+    switch.antizanzare_outlet: {name: "Antizanzare", display_categories: SMARTPLUG}
+    climate.valvola_camera_da_letto: {name: "Valvola Camera da letto", display_categories: THERMOSTAT}
+
+    # Cameretta e studio
+    light.luce_cameretta_light: {name: "Luce Cameretta", display_categories: LIGHT}
+    switch.echo_dot_cameretta_ultrasound_motion:
+      name: "Switch Virtuale Luce Cameretta"
+      description: "Companion switch per cameretta"
+      display_categories: SWITCH
+    light.studio_2: {name: "Studio", display_categories: LIGHT}
+
+    # Mansarda
+    light.plafoniera_mansarda: {name: "Plafoniera Camera di Gioele", display_categories: LIGHT}
+    cover.finestra_gioele_cover:
+      name: "Finestra di Gioele"
+      description: "Finestra della camera di Gioele"
+      display_categories: EXTERIOR_BLIND
+    cover.serranda_gioele:
+      name: "Serranda di Gioele"
+      description: "Serranda della camera di Gioele"
+      display_categories: EXTERIOR_BLIND
+    climate.valvola_mansarda: {name: "Valvola Mansarda", display_categories: THERMOSTAT}
+    light.plafoniera_light: {name: "Luce Bagno Mansarda", display_categories: LIGHT}
+    cover.finestra_bagno_cover:
+      name: "Finestra del Bagno"
+      description: "Finestra del Bagno di sopra"
+      display_categories: EXTERIOR_BLIND
+
+    # Garage e cancelli
+    switch.esphome_web_5f939c_pulsante_1: {name: "Cancelletto", display_categories: SWITCH}
+    switch.apricancelli_switch_2:
+      name: "Cancello Garage"
+      description: "Apricancello del Garage"
+      display_categories: SWITCH
+    switch.apricancelli_switch_1: {name: "Cancello Carraio", display_categories: SWITCH}
+    cover.serranda_garage_curtain: {name: "Serranda del Garage", display_categories: GARAGE_DOOR}
+    light.lampada_pixar_outlet: {name: "Lampada Pixar", display_categories: LIGHT}
+    light.smart_switch_2203014780849990870948e1e98ad3c0_outlet: {name: "Led Garage", display_categories: LIGHT}
+    scene.apri_il_garage: {name: "Apri il Garage"}
+    scene.chiudi_il_garage: {name: "Chiudi il Garage"}
+    scene.ferma_il_garage: {name: "Ferma il Garage"}
+
+    # Esterno
+    light.interruttore_portone_luce1: {name: "Luce Portone", display_categories: LIGHT}
+    light.patio_fronte: {name: "Patio Fronte", display_categories: LIGHT}
+    light.luci_di_natale_outlet: {name: "Luci di Natale", display_categories: LIGHT}
+    light.patio_retro: {name: "Patio Retro", display_categories: LIGHT}
+    light.luci_retro: {name: "Luci Retro", display_categories: LIGHT}
+    light.dimmer_pergola: {name: "Pergola", display_categories: LIGHT}
+    light.tavolo_giardino: {name: "Tavolo Giardino", display_categories: LIGHT}
+    light.giardino_laterale: {name: "Giardino Laterale", display_categories: LIGHT}
+    light.camminamento: {name: "Camminamento Giardino", display_categories: LIGHT}
+    switch.keerator_main:
+      name: "Kegerator"
+      description: "Interruttore del kegerator"
+      display_categories: SWITCH
+
+    # Tecnica
+    switch.wifi_switch_2ch_switch_1: {name: "Dissalatore 1", display_categories: SWITCH}
+    switch.wifi_switch_2ch_switch_2: {name: "Dissalatore 2", display_categories: SWITCH}
+
+    # Sensori
+    sensor.temperatura_minima_interna: {name: "Temperatura Minima Interna", display_categories: TEMPERATURE_SENSOR}
