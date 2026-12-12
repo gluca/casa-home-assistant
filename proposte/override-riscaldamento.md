@@ -1,4 +1,4 @@
-# Override manuale di caldaia e pompa di calore (proposta, 12 dic 2026)
+# Override manuale di caldaia e pompa di calore (APPLICATO 12 dic 2026, durata 3 ore)
 
 ## Il problema
 Le due automazioni del riscaldamento girano ogni 15 minuti e a ogni cambio di temperatura.
