@@ -15,7 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raggruppamento per tema: cambia liberamente, serve solo a ordinare le cartelle.
 TEMI = {
     "garage-cancelli-porte": ["disattiva_garage", "disattiva_carraio", "apro_garage", "chiudi_garage",
-        "alza_serranda_con_nfc", "accendi_led_garage", "apri_pedonale", "apri_porta_di_casa", "apri_casa_da_etichetta"],
+        "alza_serranda_con_nfc", "accendi_led_garage", "apri_pedonale", "apri_porta_di_casa", "apri_casa_da_etichetta",
+        "garage_chiudi_serranda_se_nessuno_nel_box"],
     "luci": ["luci_esterne_accese", "luce_scale_automatica", "luce_studio_off_automatica", "luce_retro_da_interruttore",
         "luce_salotto_da_ingresso", "controlla_scale_da_pulsante", "commuta_luce_tavolo", "commuta_camminamento",
         "spegni_albero_di_natale", "nuova_automazione", "dimmer_pergola"],

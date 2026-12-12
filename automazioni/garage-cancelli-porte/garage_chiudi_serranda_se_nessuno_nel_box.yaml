@@ -1,0 +1,102 @@
+# Garage – Chiudi serranda se nessuno nel box
+# Entità: automation.garage_chiudi_serranda_se_nessuno_nel_box
+#
+# COSA FA
+#   Quando la serranda del garage resta aperta e la telecamera del box (GarageCam, Frigate)
+#   non vede nessuna persona per 5 minuti di fila, la serranda viene richiusa e arriva
+#   una notifica su S25 e Pixel.
+#
+# COME FUNZIONA
+#   - "Serranda aperta" = helper cover.serranda_garage (stato preso dal sensore magnetico).
+#   - "Nessuno nel box" = binary_sensor.garagecam_person_occupancy spento (Frigate, oggetto "person").
+#   - Il conteggio dei 5 minuti riparte ogni volta che la telecamera vede qualcuno.
+#   - Un controllo ogni minuto fa da rete di sicurezza (es. dopo un riavvio di Home Assistant).
+#   - Un solo tentativo di chiusura per ogni apertura: se la serranda non risulta chiusa entro
+#     2 minuti arriva una notifica di avviso e l'automazione non riprova finché la serranda
+#     non viene richiusa e riaperta. Così non c'è il rischio di comandi ripetuti.
+#   - Se la telecamera è spenta, non disponibile o con il rilevamento disattivato,
+#     NON chiude (meglio lasciare aperto che chiudere alla cieca).
+#
+# PER SOSPENDERLA: disattivare l'automazione da Impostazioni > Automazioni.
+
+id: garage_chiudi_serranda_se_nessuno_nel_box
+alias: Garage – Chiudi serranda se nessuno nel box
+description: >-
+  Se la serranda del garage è aperta e la telecamera GarageCam non vede nessuna persona
+  per 5 minuti di fila, chiude la serranda e avvisa sui telefoni di Gianluca.
+  Un solo tentativo per ogni apertura; non chiude se la telecamera non funziona.
+triggers:
+  # Serranda aperta da 5 minuti
+  - trigger: state
+    entity_id: cover.serranda_garage
+    to: open
+    for: "00:05:00"
+  # Nessuna persona nel box da 5 minuti
+  - trigger: state
+    entity_id: binary_sensor.garagecam_person_occupancy
+    to: "off"
+    for: "00:05:00"
+  # Rete di sicurezza: ricontrolla ogni minuto
+  - trigger: time_pattern
+    minutes: /1
+conditions:
+  # La serranda è aperta da almeno 5 minuti...
+  - condition: state
+    entity_id: cover.serranda_garage
+    state: open
+    for: "00:05:00"
+  # ...e da almeno 5 minuti la telecamera non vede persone
+  - condition: state
+    entity_id: binary_sensor.garagecam_person_occupancy
+    state: "off"
+    for: "00:05:00"
+  # La telecamera funziona e il rilevamento è attivo
+  - condition: state
+    entity_id: switch.garagecam_detect
+    state: "on"
+  - condition: not
+    conditions:
+      - condition: state
+        entity_id: camera.garagecam
+        state:
+          - unavailable
+          - unknown
+  # Non ho già provato a chiudere durante questa apertura
+  - condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or this.attributes.last_triggered < states.cover.serranda_garage.last_changed }}
+actions:
+  - action: cover.close_cover
+    target:
+      entity_id: cover.serranda_garage
+  # Aspetto fino a 2 minuti che il sensore confermi la chiusura
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: cover.serranda_garage
+        to: closed
+    timeout: "00:02:00"
+    continue_on_timeout: true
+  - if:
+      - condition: state
+        entity_id: cover.serranda_garage
+        state: closed
+    then:
+      - action: notify.mobile_app_s25_di_gluca
+        data: &chiusa
+          title: Garage
+          message: Serranda richiusa in automatico (nessuno nel box da 5 minuti).
+      - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+        data: *chiusa
+    else:
+      - action: notify.mobile_app_s25_di_gluca
+        data: &non_chiusa
+          title: Garage – attenzione
+          message: >-
+            Ho provato a chiudere la serranda perché nel box non c'era nessuno,
+            ma il sensore la vede ancora aperta. Controlla.
+      - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+        data: *non_chiusa
+mode: single
+# I controlli ogni minuto mentre è già in corso vengono ignorati senza scrivere avvisi nel log
+max_exceeded: silent
