@@ -3,11 +3,16 @@
 
 id: '1673786990184'
 alias: Presenza – Quando esce l'ultimo
-description: Chiude la finestra del bagno, chiude la porta, spegne luci e clima e avvisa.
+description: Chiude la finestra del bagno, chiude la porta, spegne luci e clima e avvisa. Parte solo dopo 5 minuti di casa
+  vuota, per ignorare i buchi brevi dei tracker.
 triggers:
 - trigger: state
   entity_id: sensor.qualcuno_in_casa
   to: Away
+  for:
+    hours: 0
+    minutes: 5
+    seconds: 0
 actions:
 - action: cover.set_cover_position
   target:
@@ -25,12 +30,12 @@ actions:
     - camera_da_letto
     - cameretta
     - cucina
-    - giardino_laterale
     - mansarda
     - scale
     - soggiorno
     - sottoscala
     - studio
+  data: {}
 - action: climate.turn_off
   target:
     entity_id:
