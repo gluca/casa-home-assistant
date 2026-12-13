@@ -96,6 +96,11 @@ variables:
   timer_override: '{{ ''timer.override_caldaia'' if chi == ''caldaia'' else ''timer.override_pompa_di_calore'' }}'
   nome: '{{ ''Caldaia'' if chi == ''caldaia'' else ''Pompa di calore soggiorno'' }}'
   ore: '{{ states(''input_number.riscaldamento_durata_override'') | float(3) }}'
-  manuale: '{{ trigger.platform == ''state'' and trigger.to_state.context.parent_id is none }}'
+  manuale: |
+    {# Manuale = il comando non viene da un'automazione o da uno script: né come evento figlio (parent_id), né come esecuzione partita da un orario (stesso id di contesto dell'ultima esecuzione) #}
+    {% set ctx = trigger.to_state.context %}
+    {{ trigger.platform == 'state' and ctx.parent_id is none
+       and states.automation | selectattr('context.id', 'eq', ctx.id) | list | count == 0
+       and states.script | selectattr('context.id', 'eq', ctx.id) | list | count == 0 }}
 mode: queued
 max: 5
