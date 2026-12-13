@@ -1,0 +1,106 @@
+# Clima – Override manuale riscaldamento
+# Entità: automation.clima_override_manuale_riscaldamento
+
+id: riscaldamento_override_manuale
+alias: Clima – Override manuale riscaldamento
+description: Se caldaia o pompa di calore vengono accese a mano (non da un'automazione) parte un timer di override (durata
+  in input_number.riscaldamento_durata_override) che blocca la relativa automazione di riscaldamento. L'override finisce allo
+  scadere del timer, se il dispositivo viene spento o se lo annulli dalla plancia (Meteo → Riscaldamento). Il ritorno da 'non
+  disponibile' non conta come manuale.
+triggers:
+- trigger: state
+  entity_id: climate.termostato
+  from: 'off'
+  not_to:
+  - 'off'
+  - unavailable
+  - unknown
+  id: caldaia_accesa
+- trigger: state
+  entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+  from: 'off'
+  not_to:
+  - 'off'
+  - unavailable
+  - unknown
+  id: pompa_accesa
+- trigger: state
+  entity_id: climate.termostato
+  to: 'off'
+  not_from:
+  - unavailable
+  - unknown
+  id: caldaia_spenta
+- trigger: state
+  entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+  to: 'off'
+  not_from:
+  - unavailable
+  - unknown
+  id: pompa_spenta
+- trigger: event
+  event_type: timer.finished
+  event_data:
+    entity_id: timer.override_caldaia
+  id: caldaia_scaduto
+- trigger: event
+  event_type: timer.finished
+  event_data:
+    entity_id: timer.override_pompa_di_calore
+  id: pompa_scaduto
+actions:
+- choose:
+  - alias: 'Accesa a mano: parte l''override'
+    conditions:
+    - '{{ trigger.id.endswith(''_accesa'') and manuale }}'
+    sequence:
+    - action: timer.start
+      target:
+        entity_id: '{{ timer_override }}'
+      data:
+        duration: '{{ (ore * 3600) | int }}'
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: '{{ nome }} accesa a mano: automazione sospesa per {{ ore }} ore (finisce prima se la spegni o annulli l''override
+          dalla plancia)'
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: '{{ nome }} accesa a mano: automazione sospesa per {{ ore }} ore (finisce prima se la spegni o annulli l''override
+          dalla plancia)'
+  - alias: 'Spenta durante l''override: l''automazione riprende subito'
+    conditions:
+    - '{{ trigger.id.endswith(''_spenta'') }}'
+    - '{{ states(timer_override) in [''active'', ''paused''] }}'
+    sequence:
+    - action: timer.cancel
+      target:
+        entity_id: '{{ timer_override }}'
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: '{{ nome }} spenta: override finito, torna il controllo automatico'
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: '{{ nome }} spenta: override finito, torna il controllo automatico'
+  - alias: Override scaduto
+    conditions:
+    - '{{ trigger.id.endswith(''_scaduto'') }}'
+    sequence:
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: '{{ nome }}: override scaduto, torna il controllo automatico'
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: '{{ nome }}: override scaduto, torna il controllo automatico'
+variables:
+  chi: '{{ trigger.id.split(''_'')[0] }}'
+  timer_override: '{{ ''timer.override_caldaia'' if chi == ''caldaia'' else ''timer.override_pompa_di_calore'' }}'
+  nome: '{{ ''Caldaia'' if chi == ''caldaia'' else ''Pompa di calore soggiorno'' }}'
+  ore: '{{ states(''input_number.riscaldamento_durata_override'') | float(3) }}'
+  manuale: |
+    {# Manuale = il comando non viene da un'automazione o da uno script: né come evento figlio (parent_id), né come esecuzione partita da un orario (stesso id di contesto dell'ultima esecuzione) #}
+    {% set ctx = trigger.to_state.context %}
+    {{ trigger.platform == 'state' and ctx.parent_id is none
+       and states.automation | selectattr('context.id', 'eq', ctx.id) | list | count == 0
+       and states.script | selectattr('context.id', 'eq', ctx.id) | list | count == 0 }}
+mode: queued
+max: 5

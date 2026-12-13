@@ -22,7 +22,8 @@ TEMI = {
         "spegni_albero_di_natale", "nuova_automazione", "dimmer_pergola"],
     "presenza": ["spegne_tutte_le_luci_se_nessuno_in_casa", "qualcuno_in_casa"],
     "clima-e-aria": ["umidita_bagno_mansarda_apri", "spegni_aspiratore_dopo_2_ore", "spegni_aspiratore",
-        "riscaldamento_automatico", "accendi_antizanzare"],
+        "riscaldamento_automatico", "accendi_antizanzare",
+        "clima_riscaldamento_soggiorno_con_pompa_di_calore", "clima_override_manuale_riscaldamento"],
     "sistema": ["assenza_rete_elettrica", "aggiorna_dns_cloudflare", "forza_meter_on"],
 }
 

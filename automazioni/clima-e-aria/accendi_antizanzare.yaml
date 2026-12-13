@@ -1,8 +1,8 @@
-# Esterno – Antizanzare acceso dalle 22 alle 6 (giugno-settembre)
+# Camera da letto – Antizanzare acceso dalle 22 alle 6 (giugno-settembre)
 # Entità: automation.accendi_antizanzare
 
 id: '1716404890266'
-alias: Esterno – Antizanzare acceso dalle 22 alle 6 (giugno-settembre)
+alias: Camera da letto – Antizanzare acceso dalle 22 alle 6 (giugno-settembre)
 description: Da giugno a settembre, se qualcuno è in casa, accende l'antizanzare alle 22 e lo spegne alle 6.
 triggers:
 - trigger: time
@@ -19,7 +19,9 @@ conditions:
   entity_id: sensor.qualcuno_in_casa
   state: Home
 actions:
-- if: '{{ trigger.id == ''accendi'' }}'
+- if:
+  - condition: template
+    value_template: '{{ trigger.id == ''accendi'' }}'
   then:
   - action: switch.turn_on
     target:

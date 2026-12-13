@@ -1,0 +1,81 @@
+# Clima – Riscaldamento soggiorno con pompa di calore
+# Entità: automation.clima_riscaldamento_soggiorno_con_pompa_di_calore
+
+id: riscaldamento_soggiorno_pompa_di_calore
+alias: Clima – Riscaldamento soggiorno con pompa di calore
+description: Pompa di calore TCL del soggiorno in Caldo quando il soggiorno è sotto media - isteresi e c'è qualcuno in casa
+  (non di notte, 01-06). Spegne quando il soggiorno arriva a media + isteresi, senza nessuno in casa o di notte. Tocca la
+  pompa solo se è spenta o in Caldo. Sospesa mentre l'override manuale (timer.override_pompa_di_calore) è attivo.
+triggers:
+- trigger: state
+  entity_id:
+  - sensor.sensore_salotto_temperatura_2
+  - sensor.qualcuno_in_casa
+  - input_number.riscaldamento_temperatura_media
+  - input_number.riscaldamento_isteresi
+- trigger: homeassistant
+  event: start
+- trigger: time
+  at:
+  - 01:00:00
+  - 06:00:00
+- trigger: time_pattern
+  minutes: /15
+- trigger: state
+  entity_id: timer.override_pompa_di_calore
+  to: idle
+conditions:
+- alias: Override manuale non attivo
+  condition: template
+  value_template: '{{ states(''timer.override_pompa_di_calore'') not in [''active'', ''paused''] }}'
+- '{{ soggiorno is number }}'
+actions:
+- choose:
+  - alias: Spegni
+    conditions:
+    - '{{ in_caldo }}'
+    - '{{ soggiorno >= t_media + isteresi or notte or not in_casa }}'
+    sequence:
+    - action: climate.turn_off
+      target:
+        entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: Pompa di calore soggiorno spenta (soggiorno {{ soggiorno }}°)
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: Pompa di calore soggiorno spenta (soggiorno {{ soggiorno }}°)
+  - alias: Accendi in Caldo
+    conditions:
+    - '{{ spenta }}'
+    - '{{ soggiorno < t_media - isteresi and in_casa and not notte }}'
+    sequence:
+    - action: climate.set_hvac_mode
+      target:
+        entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+      data:
+        hvac_mode: heat
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+      data:
+        temperature: '{{ setpoint }}'
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: Pompa di calore soggiorno accesa in Caldo a {{ setpoint }}° (soggiorno {{ soggiorno }}°, si spegne a {{ t_media
+          + isteresi }}°)
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: Pompa di calore soggiorno accesa in Caldo a {{ setpoint }}° (soggiorno {{ soggiorno }}°, si spegne a {{ t_media
+          + isteresi }}°)
+variables:
+  t_media: '{{ states(''input_number.riscaldamento_temperatura_media'') | float(19.5) }}'
+  isteresi: '{{ states(''input_number.riscaldamento_isteresi'') | float(0.5) }}'
+  setpoint: '{{ states(''input_number.riscaldamento_setpoint_pompa'') | float(24) | int }}'
+  soggiorno: '{{ states(''sensor.sensore_salotto_temperatura_2'') | float(none) }}'
+  in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
+  notte: '{{ 1 <= now().hour < 6 }}'
+  in_caldo: '{{ is_state(''climate.condizionatore_salotto_de_ddhfaaae_climate'', ''heat'') }}'
+  spenta: '{{ is_state(''climate.condizionatore_salotto_de_ddhfaaae_climate'', ''off'') }}'
+mode: queued
+max: 3
