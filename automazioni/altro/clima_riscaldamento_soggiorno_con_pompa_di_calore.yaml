@@ -1,0 +1,67 @@
+# Clima – Riscaldamento soggiorno con pompa di calore
+# Entità: automation.clima_riscaldamento_soggiorno_con_pompa_di_calore
+
+id: riscaldamento_soggiorno_pompa_di_calore
+alias: Clima – Riscaldamento soggiorno con pompa di calore
+description: Pompa di calore TCL del soggiorno in Caldo a 21° quando il soggiorno è sotto 20° e c'è qualcuno in casa (non
+  di notte, 01:00-06:00). Spegne a 21°, senza nessuno in casa o di notte.
+triggers:
+- trigger: state
+  entity_id:
+  - sensor.sensore_salotto_temperatura_2
+  - sensor.qualcuno_in_casa
+- trigger: homeassistant
+  event: start
+- trigger: time
+  at:
+  - 01:00:00
+  - 06:00:00
+- trigger: time_pattern
+  minutes: /15
+conditions:
+- '{{ soggiorno is number }}'
+actions:
+- choose:
+  - alias: Spegni
+    conditions:
+    - '{{ in_caldo }}'
+    - '{{ soggiorno >= 21 or notte or not in_casa }}'
+    sequence:
+    - action: climate.turn_off
+      target:
+        entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: Pompa di calore soggiorno spenta (soggiorno {{ soggiorno }}°)
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: Pompa di calore soggiorno spenta (soggiorno {{ soggiorno }}°)
+  - alias: Accendi in Caldo
+    conditions:
+    - '{{ spenta }}'
+    - '{{ soggiorno < 20 and in_casa and not notte }}'
+    sequence:
+    - action: climate.set_hvac_mode
+      target:
+        entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+      data:
+        hvac_mode: heat
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.condizionatore_salotto_de_ddhfaaae_climate
+      data:
+        temperature: 21
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: Pompa di calore soggiorno accesa in Caldo a 21° (soggiorno {{ soggiorno }}°)
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: Pompa di calore soggiorno accesa in Caldo a 21° (soggiorno {{ soggiorno }}°)
+variables:
+  soggiorno: '{{ states(''sensor.sensore_salotto_temperatura_2'') | float(none) }}'
+  in_casa: '{{ is_state(''sensor.qualcuno_in_casa'', ''Home'') }}'
+  notte: '{{ 1 <= now().hour < 6 }}'
+  in_caldo: '{{ is_state(''climate.condizionatore_salotto_de_ddhfaaae_climate'', ''heat'') }}'
+  spenta: '{{ is_state(''climate.condizionatore_salotto_de_ddhfaaae_climate'', ''off'') }}'
+mode: queued
+max: 3
