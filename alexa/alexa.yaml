@@ -66,7 +66,7 @@ smart_home:
       - switch.esphome_web_5f939c_pulsante_1        # Cancelletto (ESPHome)
       - switch.apricancelli_switch_2                # Cancello Garage (Tuya)
       - switch.apricancelli_switch_1                # Cancello Carraio (Tuya)
-      - cover.serranda_garage_curtain               # (Tuya)
+      - cover.serranda_garage                        # template: stato dal sensore porta, comandi al Tuya
       - light.lampada_pixar_outlet                  # (Meross)
       - light.smart_switch_2203014780849990870948e1e98ad3c0_outlet # led garage (Meross)
       - scene.apri_il_garage                        # scene Tuya
@@ -161,7 +161,7 @@ smart_home:
       description: "Apricancello del Garage"
       display_categories: SWITCH
     switch.apricancelli_switch_1: {name: "Cancello Carraio", display_categories: SWITCH}
-    cover.serranda_garage_curtain: {name: "Serranda del Garage", display_categories: GARAGE_DOOR}
+    cover.serranda_garage: {name: "Serranda del Garage", display_categories: GARAGE_DOOR}
     light.lampada_pixar_outlet: {name: "Lampada Pixar", display_categories: LIGHT}
     light.smart_switch_2203014780849990870948e1e98ad3c0_outlet: {name: "Led Garage", display_categories: LIGHT}
     scene.apri_il_garage: {name: "Apri il Garage"}
