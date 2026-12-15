@@ -7,8 +7,8 @@ Servono per non dover ripetere le prove la prossima volta.
 
 La procedura completa per portare un T6E nuovo alla stessa configurazione dei pannelli di Gioele e
 Gianluca, con i comandi esatti, è in [t6e-kit/README.md](t6e-kit/README.md). Versioni, firme e origine
-di ogni file sono in [t6e-kit/MANIFEST.txt](t6e-kit/MANIFEST.txt). Gli APK sono allegati alla release
-privata [pannelli-t6e-kit-2026-12-15](https://github.com/gluca/casa-home-assistant/releases/tag/pannelli-t6e-kit-2026-12-15).
+di ogni file sono in [t6e-kit/MANIFEST.txt](t6e-kit/MANIFEST.txt). Gli APK sono in
+[t6e-kit/apk/](t6e-kit/apk/), salvati con Git LFS.
 
 ## Tenere aggiornati i pacchetti
 

@@ -9,13 +9,11 @@ Risultato finale: Home Assistant Companion a tutto schermo con Google WebView 13
 permanente, ADB su TCP 5555 persistente, app Tuya e app inutili disattivate.
 
 ## Dove sono i binari
-Gli APK (circa 540 MB, due superano i 100 MB) **non sono nel repository**: sono allegati alla release
-privata [`pannelli-t6e-kit-2026-12-15`](https://github.com/gluca/casa-home-assistant/releases/tag/pannelli-t6e-kit-2026-12-15).
-Nel repository restano procedura, MANIFEST, checksum, script, overlay (8 KB) e il suo sorgente.
+Gli APK vanno in `apk/`, salvati con **Git LFS** perché due superano i 100 MB (in tutto circa 540 MB).
+Per scaricarli serve Git LFS (`git lfs install` una volta, poi `git clone` o `git lfs pull`). Da GitHub
+web si scaricano anche uno per uno con il pulsante di download del file.
 Una copia completa del kit è anche sul PC in `C:\Users\gianluca\claude-work\pannelli-t6e-kit`.
-
-Per ricostruire il kit da zero: copiare questa cartella, scaricare gli APK della release in `apk/`,
-poi `sha256sum -c SHA256SUMS.txt`.
+Verifica dopo il download: `sha256sum -c SHA256SUMS.txt`.
 
 Comandi da Git Bash sul PC. Variabili usate sotto:
 
