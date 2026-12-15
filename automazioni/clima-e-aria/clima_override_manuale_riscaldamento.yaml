@@ -97,6 +97,8 @@ variables:
   timer_override: '{{ ''timer.override_caldaia'' if chi == ''caldaia'' else ''timer.override_pompa_di_calore'' }}'
   nome: '{{ ''Caldaia'' if chi == ''caldaia'' else ''Pompa di calore soggiorno'' }}'
   ore: '{{ states(''input_number.riscaldamento_durata_override'') | float(3) }}'
+  ultima_auto: '{{ ''input_datetime.riscaldamento_ultima_accensione_automatica_caldaia'' if chi == ''caldaia'' else ''input_datetime.riscaldamento_ultima_accensione_automatica_pompa''
+    }}'
   manuale: |
     {# Manuale = nessuna automazione l'ha accesa nei 2 minuti prima (Tuya può confermare con ritardo)
        e il comando non porta la firma di un'automazione o di uno script #}
@@ -105,7 +107,5 @@ variables:
        and now().timestamp() - (state_attr(ultima_auto, 'timestamp') or 0) > 120
        and states.automation | selectattr('context.id', 'eq', ctx.id) | list | count == 0
        and states.script | selectattr('context.id', 'eq', ctx.id) | list | count == 0 }}
-  ultima_auto: '{{ ''input_datetime.riscaldamento_ultima_accensione_automatica_caldaia'' if chi == ''caldaia'' else ''input_datetime.riscaldamento_ultima_accensione_automatica_pompa''
-    }}'
 mode: queued
 max: 5
