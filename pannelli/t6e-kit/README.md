@@ -8,6 +8,48 @@ Risultato finale: Home Assistant Companion a tutto schermo con Google WebView 13
 (sensore di prossimità, schermo, MQTT verso HA), launcher minimale `l.l`, SSH spento in modo
 permanente, ADB su TCP 5555 persistente, app Tuya e app inutili disattivate.
 
+## In breve: cosa installare e cosa configurare
+
+Un pannello T6E nuovo diventa come quelli di Gioele e Gianluca con questi passaggi, in ordine.
+I comandi esatti sono nelle sezioni numerate più sotto.
+
+**APK da installare** (tutti in `apk/`)
+
+| # | APK | Versione | Serve a | Obbligatorio |
+|---|---|---|---|---|
+| 1 | `google-webview-138.0.7204.180-arm64-armv7.apk` | Google WebView 138.0.7204.180 | motore web per la plancia di HA | sì |
+| 2 | `ha-companion-2026.11.1-full.apk` | HA Companion 2026.11.1 full | l'app Home Assistant | sì |
+| 3 | `launcher-l.l-1.5.apk` | launcher l.l 1.5 | Home minimale al posto di quella Tuya | sì |
+| 4 | `nspanel-pro-tools-2.3.3-t6e-system.apk` | NSPanel Pro Tools 2.3.3 t6e-system | prossimità, schermo, avvio di HA, MQTT | sì (non aggiornare) |
+| 5 | `autostart-2.2.apk` | Auto Start 2.2 | riapre HA al boot | solo se HA va in crash al primo avvio |
+| – | `ha-companion-2026.11.1-minimal.apk` | HA Companion 2026.11.1 minimal | alternativa senza avviso Google Play | no, non usata |
+| – | `google-webview-115.0.5790.166-arm64-armv7.apk` | Google WebView 115 | solo riserva | no |
+
+**Configurazioni, in ordine**
+
+1. Collegare il pannello via USB, attivare ADB su rete (porta 5555) e collegarlo al Wi-Fi di casa.
+2. Installare gli APK 1-4 (e 5 se serve).
+3. Sbloccare la WebView Google: disattivare verity, copiare `sistema/WebViewOverlay.apk` in `/vendor/overlay/`.
+4. Spegnere SSH per sempre: sostituire `/system/bin/start-ssh` con `sistema/start-ssh.stub` (l'originale resta come `.orig`).
+5. Rendere ADB su TCP 5555 permanente (`persist.adb.tcp.port`), riavviare e attivare la WebView 138.
+6. Impostare `l.l` come Home e disattivare app Tuya, demo, test di fabbrica, browser, musica, galleria, video, explorer.
+7. Configurare NSPanel Pro Tools dal modello `config/nspanel-prefs-template.xml` (nome pannello, MQTT su 192.168.69.98:1883 con utente `iot-user`, barra di navigazione con swipe dal basso).
+8. Inserire **a mano sul pannello** la password MQTT in NSPanelTools.
+9. Aprire HA, fare il login e scegliere la plancia del pannello.
+10. Dare il microfono a Companion e impostarlo come assistente predefinito (wake word lasciata spenta).
+11. Facoltativo: Auto Start con 40 s di ritardo, se HA non parte da solo dopo un riavvio.
+
+**Cosa è verificato e cosa no**
+
+- Verificato sui pannelli di Gioele e Gianluca (14-15/12/2026): tutti gli APK del kit coincidono byte per byte con
+  quelli installati; i passi 2-6 e 10 sono stati eseguiti con questi stessi comandi e controllati dopo il riavvio
+  (WebView 138 attiva, porta 22 chiusa, ADB su 5555 dopo il boot); MQTT connesso con `iot-user` su entrambi;
+  HA riparte da solo dopo il riavvio (su Gianluca grazie ad Auto Start).
+- Verificato su Silvana: overlay WebView, stub SSH, launcher e disattivazione Tuya.
+- **Da verificare:** la procedura completa non è mai stata provata da zero su un pannello nuovo; il passo 7 con il
+  file modello (sui pannelli esistenti le impostazioni sono state copiate da Gioele, non dal modello); lo swipe dal
+  basso per la barra di navigazione sul touch reale; il crash di Companion al primo avvio visto solo su Gianluca.
+
 ## Dove sono i binari
 Gli APK vanno in `apk/`, salvati con **Git LFS** perché due superano i 100 MB (in tutto circa 540 MB).
 Per scaricarli serve Git LFS (`git lfs install` una volta, poi `git clone` o `git lfs pull`). Da GitHub
