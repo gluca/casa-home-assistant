@@ -1,0 +1,3 @@
+#!/system/bin/sh
+# SSH disabilitato. Originale: /system/bin/start-ssh.orig
+exit 0

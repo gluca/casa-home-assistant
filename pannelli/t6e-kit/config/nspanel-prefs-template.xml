@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!-- Modello delle impostazioni di NSPanel Pro Tools come sui pannelli Gioele/Gianluca.
+     Sostituire NOMEPANNELLO (es. nspGianluca). La password MQTT resta VUOTA: va inserita a mano
+     nell'app sul pannello. Destinazione:
+     /data/data/com.seaky.nspanelpro.tools/shared_prefs/com.seaky.nspanelpro.tools_preferences.xml -->
+<map>
+    <boolean name="active" value="true" />
+    <string name="hostname">NOMEPANNELLO</string>
+    <string name="launch-app">io.homeassistant.companion.android</string>
+    <boolean name="launch-app-wait" value="true" />
+    <boolean name="launch-app-watchdog" value="true" />
+    <boolean name="resume-on-boot" value="true" />
+    <boolean name="wake-on-wave" value="true" />
+    <string name="wake-on-gesture">tap</string>
+    <boolean name="wake-on-connerror" value="true" />
+    <int name="proximity-sensor-threshold" value="250" />
+    <string name="screen-off-timeout">15000</string>
+    <string name="screen-off-mode">screen-off</string>
+    <boolean name="screen-on-time" value="false" />
+    <boolean name="screen-on-time-prevent-dim" value="false" />
+    <string name="screen-rotation">0</string>
+    <string name="home-on-gesture">swipe-right</string>
+    <boolean name="navigation-bar-on-gesture" value="true" />
+    <boolean name="notification-bar" value="false" />
+    <boolean name="audio-feedback" value="true" />
+    <boolean name="brightness-above-active" value="false" />
+    <boolean name="brightness-below-active" value="false" />
+    <int name="light-sensor-trigger-below" value="250" />
+    <int name="light-sensor-trigger-above" value="500" />
+    <boolean name="gpio-sensor-key" value="false" />
+    <int name="gpio-sensor-monitor-interval-key" value="500" />
+    <boolean name="mqtt-enabled" value="true" />
+    <string name="mqtt-host">192.168.69.98</string>
+    <string name="mqtt-host-port">1883</string>
+    <string name="mqtt-username">iot-user</string>
+    <string name="mqtt-password"></string>
+    <string name="mqtt-client-id">NOMEPANNELLO</string>
+    <string name="mqtt-publish">proximity|tap</string>
+    <boolean name="mqtt-ha-integration" value="true" />
+    <string name="mqtt-ha-topic-prefix">homeassistant</string>
+    <boolean name="mqtt-command" value="true" />
+    <boolean name="zigbee-enabled" value="false" />
+    <boolean name="zigbee-package-autostart" value="false" />
+    <boolean name="scheduled-reboot" value="false" />
+    <boolean name="logfile" value="false" />
+    <boolean name="debug" value="false" />
+    <boolean name="verbose" value="false" />
+</map>

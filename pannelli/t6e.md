@@ -3,6 +3,23 @@
 Appunti su quello che abbiamo scoperto finora sui pannelli touch a parete (Tuya T6E) usati con Home Assistant.
 Servono per non dover ripetere le prove la prossima volta.
 
+## Kit per preparare un pannello
+
+La procedura completa per portare un T6E nuovo alla stessa configurazione dei pannelli di Gioele e
+Gianluca, con i comandi esatti, è in [t6e-kit/README.md](t6e-kit/README.md). Versioni, firme e origine
+di ogni file sono in [t6e-kit/MANIFEST.txt](t6e-kit/MANIFEST.txt). Gli APK sono allegati alla release
+privata [pannelli-t6e-kit-2026-12-15](https://github.com/gluca/casa-home-assistant/releases/tag/pannelli-t6e-kit-2026-12-15).
+
+## Tenere aggiornati i pacchetti
+
+- **Script `t6e-kit/aggiorna-pannelli.sh`** (consigliato): gira sul PC via ADB. Senza opzioni confronta
+  le versioni sui pannelli con l'ultima release stabile su GitHub; con `--installa` scarica, controlla che
+  la firma sia quella attesa e installa con `adb install -r`, senza toccare lo schermo. Gestisce HA
+  Companion e NSPanel Pro Tools (solo build `t6e-system`). Controllo fatto il 15/12/2026: tutto aggiornato.
+- **Obtainium** sul pannello: compatibile (richiede Android 8.0), ma su Android 8.1 ogni aggiornamento va
+  confermato sullo schermo, a meno di usare Shizuku (da verificare su questi pannelli). Non installato.
+- **Google WebView** resta esclusa: la 138 è l'ultima per Android 8.1.
+
 ## Software installato
 
 | Componente | Versione / note |
@@ -40,5 +57,6 @@ Da NSPanel Pro Tools: **Switch to launcher**.
 
 ## Da fare / idee
 
-- Valutare se passare alla versione minimal di Companion per togliere l'avviso di Google Play.
+- Valutare se passare alla versione minimal di Companion per togliere l'avviso di Google Play (l'APK è nel kit).
+- Da verificare sul touch reale: lo swipe dal basso per la barra di navigazione.
 - Trovare un modo per comandare IO1/IO2 da Home Assistant (oggi gli switch esposti non li muovono).
