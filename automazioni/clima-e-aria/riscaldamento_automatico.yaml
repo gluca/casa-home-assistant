@@ -68,6 +68,12 @@ actions:
     - '{{ massima < t_max - isteresi }}'
     - '{{ minima < soglia_minima or (media < t_media - isteresi and in_casa and not notte) }}'
     sequence:
+    - alias: 'Segno l''ora: l''override non la scambia per un''accensione manuale'
+      action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.riscaldamento_ultima_accensione_automatica_caldaia
+      data:
+        timestamp: '{{ now().timestamp() }}'
     - action: climate.turn_on
       target:
         entity_id: climate.termostato
