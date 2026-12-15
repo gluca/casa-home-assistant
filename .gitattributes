@@ -1,0 +1,4 @@
+pannelli/t6e-kit/apk/*.apk filter=lfs diff=lfs merge=lfs -text
+pannelli/t6e-kit/sistema/** text eol=lf
+pannelli/t6e-kit/*.sh text eol=lf
+pannelli/t6e-kit/sistema/*.apk -text

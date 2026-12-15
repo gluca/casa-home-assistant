@@ -1,0 +1,12 @@
+be805cbbfacf5ab11313b287104a51db28dada359042799e2dd03cc7898be88c  apk/autostart-2.2.apk
+67d72ebb733c499b12025920fe14576cccdde6897694cb067e5d7c0a29e45e1d  apk/google-webview-115.0.5790.166-arm64-armv7.apk
+556591342f2c47d83304c84ae33901fb9d5f455d9ef13526c3a035eb1fdfad3d  apk/google-webview-138.0.7204.180-arm64-armv7.apk
+9c11abaf9e1b832894c49d806f66769ed76f99bac26cd1da029e2a9df227e41f  apk/ha-companion-2026.11.1-full.apk
+28abf486cd489ae796c3b4072b2af42b3efdfd149cf82643e92f5ff7656e0215  apk/ha-companion-2026.11.1-minimal.apk
+e5ffe9eab011942556e151cd80e761dd0574d8998ac0ef5717074ddd80abb8d3  apk/launcher-l.l-1.5.apk
+a07a1b6d6538a0c81ce1ad5e95b6a31b1f6b1333b1ae8aa5670eede77fbd29d4  apk/nspanel-pro-tools-2.3.3-t6e-system.apk
+75c73304e0b9e9d984f70818385bb4eb9169ab7322cea591d8b5e5998f550d86  sistema/WebViewOverlay.apk
+e4317d6858521403fa52d2d0cc6f817a2e7c31f57c26979a8e126106bd0fa0f6  sistema/start-ssh.orig-firmware
+b1eb2f5f737d4342fbe092ef8f71ecb2434aab380531902d99a3ef07f24cd7b4  sistema/start-ssh.stub
+c37e0d0f8a51d9170ee4eae8ff91058d2780f62b49231d2204bc353e58ed034c  sistema/webview-overlay-src/AndroidManifest.xml
+8e227c65a8f441f4ecde05d5b27f7e04fffb53f604b8e03da8cc0520c04e8aa4  sistema/webview-overlay-src/res/xml/config_webview_packages.xml

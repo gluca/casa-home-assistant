@@ -1,0 +1,76 @@
+KIT PANNELLI T6E (Rockchip RK3326/PX30, Android 8.1 SDK 27, firmware T6E_3.0.6)
+Raccolto il 2026-12-15. Ogni file è stato confrontato byte per byte (SHA-256) con quello
+installato sui pannelli Gioele (192.168.69.6) e Gianluca (192.168.69.19): coincidono tutti.
+Checksum dei file: SHA256SUMS.txt.  Firme verificate con apksigner 36.1.0.
+
+APK (cartella apk/)
+---------------------------------------------------------------------------------------------
+ha-companion-2026.11.1-full.apk
+  pacchetto  io.homeassistant.companion.android   versionName 2026.11.1-full   versionCode 25506
+  minSdk 23   ABI arm64-v8a, armeabi-v7a, x86, x86_64
+  firma      O=Home Assistant   SHA-256 11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a
+  origine    GitHub home-assistant/android release 2026.11.1 (app-full-release.apk); = installato su .6 e .19
+  note       ultima stabile al 2026-12-15. Avvisa che mancano i Google Play Services (innocuo).
+
+ha-companion-2026.11.1-minimal.apk
+  pacchetto  io.homeassistant.companion.android.minimal   versionName 2026.11.1-minimal   versionCode 25506
+  firma      come sopra (11194ba8...)
+  origine    GitHub home-assistant/android release 2026.11.1 (app-minimal-release.apk)
+  note       NON installato su nessun pannello. Pacchetto diverso dalla full: è un'app separata
+             (nuovo login, va ripuntato NSPanel launch-app, Auto Start e assistente).
+
+google-webview-138.0.7204.180-arm64-armv7.apk
+  pacchetto  com.google.android.webview   versionName 138.0.7204.180   versionCode 720418001
+  minSdk 26   ABI arm64-v8a + armeabi-v7a
+  firma      CN=webview, O=Google Inc.   SHA-256 6faf3c4140407473400934d117815a21af1cfefc5c0bee61c858bc3d72ba6fe5
+  origine    APKMirror, variante 720418001 (Android 8-9), firma Google verificata; = installato su .6 e .19
+  note       ultima WebView che gira su Android 8.1 (139+ richiede Android 10). Per essere usata
+             serve l'overlay sistema/WebViewOverlay.apk.
+
+google-webview-115.0.5790.166-arm64-armv7.apk
+  pacchetto  com.google.android.webview   versionName 115.0.5790.166   versionCode 579016601
+  minSdk 24   firma Google come sopra (6faf3c41...)
+  origine    estratto dal pannello Gioele (.6) il 2026-12-14, prima dell'aggiornamento a 138
+  note       solo di riserva / ripristino. Non più in uso.
+
+nspanel-pro-tools-2.3.3-t6e-system.apk
+  pacchetto  com.seaky.nspanelpro.tools   versionName 2.3.3-t6e-system   versionCode 25021200
+  minSdk 27   ABI arm64-v8a, armeabi-v7a
+  firma      firma di piattaforma T6E (CN=Android, AOSP)   SHA-256 2d370c21f5dfd553d2a796314b70925fb38adeef90864c920bbbbb12887d3522
+  origine    GitHub seaky/nspanel_pro_tools_apk release v2.3.3 (asset t6e-system); = installato su .6 e .19
+  note       gira come uid system (sensore prossimità/luce, schermo, MQTT, avvio di HA).
+             Le 2.3.4 beta non hanno la build t6e-system: non aggiornare.
+
+launcher-l.l-1.5.apk
+  pacchetto  l.l   versionName 1.5   versionCode 5   targetSdk 26
+  firma      AOSP testkey (CN=Android)   SHA-256 a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc
+  origine    estratto dal pannello Gioele (.6); = installato su .6 e .19 (Home predefinita)
+  note       launcher minimale (7 KB): solo elenco app, nessun permesso di rete.
+
+autostart-2.2.apk
+  pacchetto  com.autostart   versionName 2.2   versionCode 222   minSdk 7
+  firma      CN=gurolabs   SHA-256 deb3a2548606c88f8993aed71dada0bad7f9afec8a2e6420b4d4136891cceddc
+  origine    estratto dal pannello Gianluca (.19), installato lì in passato da Aptoide
+  note       "Auto Start": riapre HA al boot. Sul .19 startdelay=40 s per recuperare il crash
+             WebView al primo avvio. Sul .6 non serve.
+
+SISTEMA (cartella sistema/)
+---------------------------------------------------------------------------------------------
+WebViewOverlay.apk
+  pacchetto  net.magalotti.webviewoverlay 1.0 (overlay statico RRO su "android", priorità 10)
+  firma      CN=webview-overlay (chiave usa e getta)   SHA-256 63ab3760cf9837a3a91c0d71efa57ff0c68b908edc65a6d5ec1d46e9c741e473
+  origine    costruito il 2026-12-14 sul PC; = /vendor/overlay/WebViewOverlay.apk su .6 e .19 (e Silvana)
+  effetto    aggiunge com.google.android.webview all'elenco dei provider WebView (config_webview_packages)
+  sorgente   sistema/webview-overlay-src/ (AndroidManifest.xml + res/xml/config_webview_packages.xml)
+  nota       la keystore usata per firmarlo NON è nel kit: per ricostruirlo se ne genera una nuova
+             (gli overlay in /vendor/overlay non devono avere una firma particolare).
+
+start-ssh.stub
+  = /system/bin/start-ssh su .6 e .19: script che esce subito, così sshd (root+password) non parte.
+start-ssh.orig-firmware
+  = /system/bin/start-ssh.orig: lo script originale del firmware (genera chiavi host e avvia sshd).
+  Nessuna chiave né password dentro: solo i percorsi.
+
+NON INCLUSI (di proposito)
+  - impostazioni MQTT, shared_prefs, token, password, keystore: mai copiati.
+  - modulo Zigbee: il firmware dell'EFR32 non fa parte del kit.
