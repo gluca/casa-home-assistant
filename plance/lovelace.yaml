@@ -624,6 +624,8 @@ views:
       heading_style: title
       icon: mdi:radiator
     - type: markdown
+      grid_options:
+        columns: full
       content: |-
         {% set nomi = {
           'sensor.stazione_meteo_indoor_temperature': 'Sottoscala',
@@ -638,52 +640,23 @@ views:
         {% if states(e) | is_number %}{% set ns.l = ns.l + [{'n': nomi.get(e, state_attr(e, 'friendly_name')), 't': states(e) | float}] %}{% endif %}
         {% endfor %}
         {% set l = ns.l | sort(attribute='t') %}
-        {% set mn = states('input_number.riscaldamento_temperatura_minima') | float %}
-        {% set md = states('input_number.riscaldamento_temperatura_media') | float %}
-        {% set mx = states('input_number.riscaldamento_temperatura_massima') | float %}
-        {% set i = states('input_number.riscaldamento_isteresi') | float %}
+        {% set notte = 1 <= now().hour < 6 or is_state('sensor.qualcuno_in_casa', 'Away') %}
+        {% set mn = states('input_number.riscaldamento_minima_notte' if notte else 'input_number.riscaldamento_temperatura_minima') | float %}
+        {% set i = states('input_number.riscaldamento_isteresi_notte' if notte else 'input_number.riscaldamento_isteresi') | float %}
         {% set pompa = states('climate.condizionatore_salotto_de_ddhfaaae_climate') %}
         {% if l %}
-        | | Ora | On / Off |
-        |:--|:--|:--|
-        | Min | **{{ l[0].t | round(1) }}°** {{ l[0].n }} | {{ mn }} / {{ mn + i }} |
-        | Media | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** | {{ md - i }} / {{ md + i }} |
-        | Max | **{{ l[-1].t | round(1) }}°** {{ l[-1].n }} | {{ mx - i }} / {{ mx }} |
+        | | Ora |
+        |:--|:--|
+        | Min | **{{ l[0].t | round(1) }}°** {{ l[0].n }} |
+        | Media | **{{ ((l | map(attribute='t') | sum) / (l | count)) | round(1) }}°** |
+        | Max | **{{ l[-1].t | round(1) }}°** {{ l[-1].n }} |
         {% endif %}
-        Caldaia **{{ 'accesa' if not is_state('climate.termostato', 'off') else 'spenta' }}** · Pompa **{{ 'accesa' if pompa == 'heat' else 'spenta' if pompa == 'off' else pompa }}**{% if pompa == 'heat' %} ({{ state_attr('climate.condizionatore_salotto_de_ddhfaaae_climate','temperature') | int }}°){% endif %}
-        {% if not (mn + i <= md - i and md + i <= mx - i) %}
-        ⚠️ **Parametri incoerenti**: il riscaldamento non si accende.{% endif %}
-      grid_options:
-        columns: full
+        Soglie {{ 'notte' if notte else 'giorno' }}: accende sotto **{{ mn }}°**, spegne a **{{ mn + i }}°**
+        Caldaia **{{ 'accesa' if not is_state('climate.termostato', 'off') else 'spenta' }}** · Pompa **{{ 'accesa' if pompa == 'heat' else 'spenta' if pompa == 'off' else pompa }}**
     - type: tile
       entity: input_number.riscaldamento_temperatura_minima
-      name: Minima
+      name: Minima giorno
       hide_state: true
-      vertical: false
-      features_position: inline
-      features:
-      - type: numeric-input
-        style: buttons
-      grid_options:
-        columns: 6
-        rows: 1
-    - type: tile
-      entity: input_number.riscaldamento_temperatura_media
-      name: Media
-      hide_state: true
-      vertical: false
-      features_position: inline
-      features:
-      - type: numeric-input
-        style: buttons
-      grid_options:
-        columns: 6
-        rows: 1
-    - type: tile
-      entity: input_number.riscaldamento_temperatura_massima
-      name: Massima
-      hide_state: true
-      vertical: false
       features_position: inline
       features:
       - type: numeric-input
@@ -693,9 +666,8 @@ views:
         rows: 1
     - type: tile
       entity: input_number.riscaldamento_isteresi
-      name: Isteresi
+      name: Isteresi giorno
       hide_state: true
-      vertical: false
       features_position: inline
       features:
       - type: numeric-input
@@ -705,9 +677,8 @@ views:
         rows: 1
     - type: tile
       entity: input_number.riscaldamento_minima_notte
-      name: Min notte
+      name: Minima notte
       hide_state: true
-      vertical: false
       features_position: inline
       features:
       - type: numeric-input
@@ -717,9 +688,8 @@ views:
         rows: 1
     - type: tile
       entity: input_number.riscaldamento_isteresi_notte
-      name: Ister. notte
+      name: Isteresi notte
       hide_state: true
-      vertical: false
       features_position: inline
       features:
       - type: numeric-input
@@ -731,7 +701,6 @@ views:
       entity: input_number.riscaldamento_setpoint_pompa
       name: Setp. pompa
       hide_state: true
-      vertical: false
       features_position: inline
       features:
       - type: numeric-input
@@ -742,8 +711,8 @@ views:
     - type: tile
       entity: input_number.riscaldamento_durata_override
       name: Durata override
+      icon: mdi:timer-cog
       hide_state: true
-      vertical: false
       features_position: inline
       features:
       - type: numeric-input
@@ -751,7 +720,6 @@ views:
       grid_options:
         columns: 6
         rows: 1
-      icon: mdi:timer-cog
     - type: entities
       title: Override manuale
       entities:
