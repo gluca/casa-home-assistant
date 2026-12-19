@@ -58,6 +58,7 @@ smart_home:
       - light.plafoniera_mansarda                   # Camera di Gioele
       - cover.finestra_gioele_cover
       - cover.serranda_gioele                       # (Tuya)
+      - script.ferma_serranda_gioele                # ferma la serranda (routine Alexa)
       - climate.valvola_mansarda                    # (Meross)
       - light.plafoniera_light                      # Bagno mansarda
       - cover.finestra_bagno_cover
@@ -72,6 +73,7 @@ smart_home:
       - scene.apri_il_garage                        # scene Tuya
       - scene.chiudi_il_garage
       - scene.ferma_il_garage
+      - script.ferma_serranda_garage                # ferma la serranda (routine Alexa)
 
       # --- Esterno ---
       - light.interruttore_portone_luce1            # Luce Portone
@@ -147,6 +149,7 @@ smart_home:
       name: "Serranda di Gioele"
       description: "Serranda della camera di Gioele"
       display_categories: EXTERIOR_BLIND
+    script.ferma_serranda_gioele: {name: "Ferma serranda Gioele", display_categories: SCENE_TRIGGER}
     climate.valvola_mansarda: {name: "Valvola Mansarda", display_categories: THERMOSTAT}
     light.plafoniera_light: {name: "Luce Bagno Mansarda", display_categories: LIGHT}
     cover.finestra_bagno_cover:
@@ -167,6 +170,7 @@ smart_home:
     scene.apri_il_garage: {name: "Apri il Garage"}
     scene.chiudi_il_garage: {name: "Chiudi il Garage"}
     scene.ferma_il_garage: {name: "Ferma il Garage"}
+    script.ferma_serranda_garage: {name: "Ferma serranda garage", display_categories: SCENE_TRIGGER}
 
     # Esterno
     light.interruttore_portone_luce1: {name: "Luce Portone", display_categories: LIGHT}
