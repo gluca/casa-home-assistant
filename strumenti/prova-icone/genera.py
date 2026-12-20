@@ -81,7 +81,8 @@ def conv(node, i, states):
             unmapped[out["icon"]] = 1
     elif isinstance(out.get("entity"), str):
         eid = out["entity"]
-        if eid.startswith("person.") or out.get("type") in SKIP_TYPES or out.get("show_entity_picture"):
+        if (eid.startswith("person.") or out.get("type") in SKIP_TYPES or out.get("show_entity_picture")
+                or any(k in out for k in ("condition", "state", "state_not", "above", "below"))):
             return out
         c = for_entity(eid, states)
         if c:
