@@ -20,6 +20,7 @@ smart_home:
   filter:
     include_entities:
       # --- Piano terra ---
+      - script.esco_di_casa                         # spegne le luci interne ("sto uscendo")
       - light.luci_piano_terra_interruttore_salotto # Luce Salotto (Tuya)
       - light.luci_piano_terra_camino               # Luce Camino (Tuya)
       - light.cucina                                # Cucina (gruppo)
@@ -46,6 +47,7 @@ smart_home:
       - light.cabina_armadio_outlet
       - cover.finestra_camera_da_letto_cover        # finestra (Zigbee)
       - cover.serranda_camera_da_letto              # serranda (Tuya)
+      - script.ferma_serranda_camera_da_letto       # ferma la serranda (routine Alexa)
       - switch.antizanzare_outlet                   # (Meross)
       - climate.valvola_camera_da_letto             # (Meross)
 
@@ -96,6 +98,7 @@ smart_home:
 
   entity_config:
     # Piano terra
+    script.esco_di_casa: {name: "Esco di casa", display_categories: SCENE_TRIGGER}
     light.luci_piano_terra_interruttore_salotto: {name: "Luce Salotto", display_categories: LIGHT}
     light.luci_piano_terra_camino: {name: "Luce Camino", display_categories: LIGHT}
     light.cucina: {name: "Cucina", display_categories: LIGHT}
@@ -128,6 +131,7 @@ smart_home:
       name: "Serranda della camera da letto"
       description: "Serranda della camera da letto di Gianluca"
       display_categories: EXTERIOR_BLIND
+    script.ferma_serranda_camera_da_letto: {name: "Ferma serranda camera", display_categories: SCENE_TRIGGER}
     switch.antizanzare_outlet: {name: "Antizanzare", display_categories: SMARTPLUG}
     climate.valvola_camera_da_letto: {name: "Valvola Camera da letto", display_categories: THERMOSTAT}
 
