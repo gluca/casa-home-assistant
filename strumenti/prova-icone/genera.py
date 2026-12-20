@@ -28,8 +28,8 @@ KW = [("lightbulb|lamp|ceiling-light|led", "lightbulb"), ("garage", "garage"), (
       ("flash|lightning|bolt|power", "flash"), ("fan", "fan"), ("sprinkler|water", "sprinkler"), ("tv|television", "television"),
       ("speaker", "speaker"), ("cctv|cam", "cctv"), ("robot", "robot"), ("bed", "bed"), ("sofa", "sofa"),
       ("weather", "weather-partly-cloudy"), ("account|person", "account"), ("beer|keg", "beer"), ("coffee", "coffee"),
-      ("air-conditioner|snowflake", "air-conditioner"), ("shower|bath", "shower"), ("flower|leaf|grass", "flower"),
-      ("motion|walk|run", "motion-sensor"), ("bell", "bell"), ("cog|gear", "cog"), ("eye", "eye"), ("wifi|lan|router", "wifi"),
+      ("air-conditioner|snowflake", "air-conditioner"), ("shower|bath", "shower"), ("flower|leaf|grass|plant|sprout", "flower"),
+      ("motion|walk|run", "motion-sensor"), ("bell", "bell"), ("cog|gear", "cog"), ("eye", "eye"), ("wifi|^lan|router|ethernet", "wifi"),
       ("battery", "battery")]
 EIDKW = [("wind", "weather-windy"), ("rain|pioggia", "weather-rainy"), ("temperat", "thermometer"),
          ("umidit|humid", "humidity"), ("presenza|motion|movimento", "motion-sensor"), ("backup", "backup-restore"),
