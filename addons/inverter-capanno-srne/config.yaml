@@ -1,0 +1,21 @@
+name: "Inverter capanno SRNE (locale)"
+slug: inverter_capanno_srne
+version: "0.1.2"
+description: "Legge in locale (solo lettura, Modbus FC03) l'inverter SRNE/Eco-Worthy tramite il dongle WFBLE.DTU.PlugPro reindirizzato, pubblica su MQTT con discovery."
+arch:
+  - amd64
+startup: application
+boot: auto
+init: false
+services:
+  - mqtt:need
+ports:
+  18899/tcp: 18899
+ports_description:
+  18899/tcp: "Connessione dal dongle Eybond (via DNAT MikroTik)"
+options:
+  poll_seconds: 10
+  slave_id: 1
+schema:
+  poll_seconds: "int(5,300)"
+  slave_id: "int(1,255)"
