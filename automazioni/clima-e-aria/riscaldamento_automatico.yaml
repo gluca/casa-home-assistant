@@ -6,15 +6,16 @@ alias: Clima – Riscaldamento automatico (caldaia e condizionatori)
 description: 'Un solo impianto. Ogni apparecchio si accende quando la minima delle sue stanze è sotto la minima impostata
   e si spegne quando arriva a minima + isteresi (valori di giorno, o di notte nella fascia oraria impostata in plancia e a
   casa vuota). Caldaia: tutta la casa tranne la camera di Gioele e le stanze con un condizionatore funzionante. Condizionatori:
-  soggiorno (TCL), studio (Echo Plus) e cameretta (IR), spenti a casa vuota. Studio e cameretta sono a infrarossi: se la loro
-  stanza resta più di 1° sotto la soglia la caldaia la considera di nuovo. Ogni apparecchio è sospeso mentre il suo timer
-  di override manuale è attivo.'
+  soggiorno (TCL), studio (Echo Plus, o sensore della camera da letto se l''Echo non risponde) e cameretta, spenti a casa
+  vuota. Studio e cameretta sono a infrarossi: se la loro stanza resta più di 1° sotto la soglia la caldaia la considera di
+  nuovo. Ogni apparecchio è sospeso mentre il suo timer di override manuale è attivo.'
 triggers:
 - trigger: state
   entity_id:
   - sensor.temperatura_minima_interna
   - sensor.sensore_salotto_temperatura_2
   - sensor.echo_plus_temperature
+  - sensor.sensore_camera_da_letto_temperatura_2
   - sensor.sensore_cameretta_temperatura_2
   - sensor.qualcuno_in_casa
   - climate.condizionatore_salotto_de_ddhfaaae_climate
@@ -147,8 +148,10 @@ variables:
     setpoint: input_number.riscaldamento_setpoint_pompa
   - nome: Condizionatore studio
     clima: climate.condizionatore_studio
-    stanze:
-    - sensor.echo_plus_temperature
+    stanze: |-
+      {# Studio e camera da letto sono un unico ambiente: se l'Echo Plus non risponde uso il sensore della camera #}
+      {{ ['sensor.echo_plus_temperature'] if states('sensor.echo_plus_temperature') | is_number
+         else ['sensor.sensore_camera_da_letto_temperatura_2'] }}
     timer: timer.override_condizionatore_studio
     ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_studio
     condizionatore: true
