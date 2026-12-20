@@ -102,15 +102,14 @@ actions:
         entity_id: '{{ timer_override }}'
       data:
         duration: '{{ (ore * 3600) | int }}'
-    - parallel:
-      - action: notify.mobile_app_s25_di_gluca
-        data:
-          message: '{{ nome }} accesa a mano: automazione sospesa per {{ ore }} ore (finisce prima se la spegni o annulli
-            l''override dalla plancia)'
-      - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
-        data:
-          message: '{{ nome }} accesa a mano: automazione sospesa per {{ ore }} ore (finisce prima se la spegni o annulli
-            l''override dalla plancia)'
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: '{{ nome }} accesa a mano: automazione sospesa per {{ ore }} ore (finisce prima se la spegni o annulli l''override
+          dalla plancia)'
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: '{{ nome }} accesa a mano: automazione sospesa per {{ ore }} ore (finisce prima se la spegni o annulli l''override
+          dalla plancia)'
   - alias: 'Spenta durante l''override: l''automazione riprende subito'
     conditions:
     - '{{ trigger.id.endswith(''_spenta'') }}'
@@ -119,24 +118,22 @@ actions:
     - action: timer.cancel
       target:
         entity_id: '{{ timer_override }}'
-    - parallel:
-      - action: notify.mobile_app_s25_di_gluca
-        data:
-          message: '{{ nome }} spenta: override finito, torna il controllo automatico'
-      - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
-        data:
-          message: '{{ nome }} spenta: override finito, torna il controllo automatico'
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: '{{ nome }} spenta: override finito, torna il controllo automatico'
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: '{{ nome }} spenta: override finito, torna il controllo automatico'
   - alias: Override scaduto
     conditions:
     - '{{ trigger.id.endswith(''_scaduto'') }}'
     sequence:
-    - parallel:
-      - action: notify.mobile_app_s25_di_gluca
-        data:
-          message: '{{ nome }}: override scaduto, torna il controllo automatico'
-      - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
-        data:
-          message: '{{ nome }}: override scaduto, torna il controllo automatico'
+    - action: notify.mobile_app_s25_di_gluca
+      data:
+        message: '{{ nome }}: override scaduto, torna il controllo automatico'
+    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+      data:
+        message: '{{ nome }}: override scaduto, torna il controllo automatico'
 variables:
   apparecchi:
     caldaia:
