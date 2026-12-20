@@ -19,7 +19,10 @@ DC = {"cover.garage": "garage", "cover.gate": "gate", "cover.door": "door", "cov
       "binary_sensor.presence": "motion-sensor", "binary_sensor.moisture": "water", "binary_sensor.connectivity": "wifi",
       "binary_sensor.power": "flash", "sensor.temperature": "thermometer", "sensor.humidity": "humidity",
       "sensor.power": "power", "sensor.energy": "lightning-bolt", "sensor.battery": "battery", "sensor.voltage": "flash",
-      "sensor.current": "flash", "media_player.tv": "television", "media_player.speaker": "speaker", "media_player": "speaker"}
+      "sensor.current": "flash", "sensor.pressure": "gauge", "sensor.atmospheric_pressure": "gauge",
+      "sensor.illuminance": "weather-sunny", "sensor.wind_speed": "weather-windy", "sensor.precipitation": "weather-rainy",
+      "sensor.precipitation_intensity": "weather-rainy", "sensor.timestamp": "calendar", "sensor.duration": "timer-cog",
+      "sensor.moisture": "humidity", "media_player.tv": "television", "media_player.speaker": "speaker", "media_player": "speaker"}
 KW = [("lightbulb|lamp|ceiling-light|led", "lightbulb"), ("garage", "garage"), ("gate", "gate"), ("door", "door"),
       ("thermometer|temperature", "thermometer"), ("water-percent|humidity", "humidity"), ("radiator|fire|heat", "radiator"),
       ("flash|lightning|bolt|power", "flash"), ("fan", "fan"), ("sprinkler|water", "sprinkler"), ("tv|television", "television"),
@@ -28,6 +31,9 @@ KW = [("lightbulb|lamp|ceiling-light|led", "lightbulb"), ("garage", "garage"), (
       ("air-conditioner|snowflake", "air-conditioner"), ("shower|bath", "shower"), ("flower|leaf|grass", "flower"),
       ("motion|walk|run", "motion-sensor"), ("bell", "bell"), ("cog|gear", "cog"), ("eye", "eye"), ("wifi|lan|router", "wifi"),
       ("battery", "battery")]
+EIDKW = [("wind", "weather-windy"), ("rain|pioggia", "weather-rainy"), ("temperat", "thermometer"),
+         ("umidit|humid", "humidity"), ("presenza|motion|movimento", "motion-sensor"), ("backup", "backup-restore"),
+         ("power|consumption|potenza|consumo", "flash"), ("lux|solar", "weather-sunny"), ("pressure|pressione", "gauge")]
 SKIP_TYPES = {"thermostat", "weather-forecast", "picture-entity", "camera", "gauge", "history-graph",
               "statistics-graph", "sensor", "media-control", "map", "picture-glance"}
 unmapped = {}
@@ -53,7 +59,13 @@ def for_entity(eid, states):
         return c
     dom = eid.split(".")[0]
     dc = a.get("device_class")
-    return DC.get(f"{dom}.{dc}") or DC.get(dom) or DOMAIN.get(dom)
+    r = DC.get(f"{dom}.{dc}") or DC.get(dom) or DOMAIN.get(dom)
+    if r:
+        return r
+    for pat, c in EIDKW:
+        if re.search(pat, eid):
+            return c
+    return None
 
 def conv(node, i, states):
     if isinstance(node, list):
