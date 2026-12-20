@@ -3,146 +3,196 @@
 
 id: '1739178013118'
 alias: Clima – Riscaldamento automatico (caldaia e condizionatori)
-description: >-
-  Un solo impianto. Ogni apparecchio si accende quando la minima delle sue stanze è sotto
-  la minima impostata e si spegne quando arriva a minima + isteresi (valori di giorno, o di
-  notte 01-06 e a casa vuota). Caldaia: tutta la casa tranne la camera di Gioele e le stanze
-  con un condizionatore funzionante. Condizionatore: solo il soggiorno, spento a casa vuota.
-  Ogni apparecchio è sospeso mentre il suo timer di override manuale è attivo.
+description: 'Un solo impianto. Ogni apparecchio si accende quando la minima delle sue stanze è sotto la minima impostata
+  e si spegne quando arriva a minima + isteresi (valori di giorno, o di notte nella fascia oraria impostata in plancia e a
+  casa vuota). Caldaia: tutta la casa tranne la camera di Gioele e le stanze con un condizionatore funzionante. Condizionatori:
+  soggiorno (TCL), studio (Echo Plus, o sensore della camera da letto se l''Echo non risponde) e cameretta, spenti a casa
+  vuota. Studio e cameretta sono a infrarossi: se la loro stanza resta più di 1° sotto la soglia la caldaia la considera di
+  nuovo. Ogni apparecchio è sospeso mentre il suo timer di override manuale è attivo.'
 triggers:
-  - trigger: state
-    entity_id:
-      - sensor.temperatura_minima_interna
-      - sensor.sensore_salotto_temperatura_2
-      - sensor.qualcuno_in_casa
-      - climate.condizionatore_salotto_de_ddhfaaae_climate
-      - input_number.riscaldamento_temperatura_minima
-      - input_number.riscaldamento_isteresi
-      - input_number.riscaldamento_minima_notte
-      - input_number.riscaldamento_isteresi_notte
-  - trigger: state
-    entity_id:
-      - timer.override_caldaia
-      - timer.override_pompa_di_calore
-    to: idle
-  - trigger: homeassistant
-    event: start
-  - trigger: time
-    at: ["01:00:00", "06:00:00"]
-  - trigger: time_pattern
-    minutes: /15
+- trigger: state
+  entity_id:
+  - sensor.temperatura_minima_interna
+  - sensor.sensore_salotto_temperatura_2
+  - sensor.echo_plus_temperature
+  - sensor.sensore_camera_da_letto_temperatura_2
+  - sensor.sensore_cameretta_temperatura_2
+  - sensor.qualcuno_in_casa
+  - climate.condizionatore_salotto_de_ddhfaaae_climate
+  - climate.condizionatore_studio
+  - climate.condizionatore_cameretta
+  - input_number.riscaldamento_temperatura_minima
+  - input_number.riscaldamento_isteresi
+  - input_number.riscaldamento_minima_notte
+  - input_number.riscaldamento_isteresi_notte
+  - input_datetime.riscaldamento_inizio_notte
+  - input_datetime.riscaldamento_fine_notte
+- trigger: state
+  entity_id:
+  - timer.override_caldaia
+  - timer.override_pompa_di_calore
+  - timer.override_condizionatore_studio
+  - timer.override_condizionatore_cameretta
+  to: idle
+- trigger: homeassistant
+  event: start
+- trigger: time
+  at:
+  - input_datetime.riscaldamento_inizio_notte
+  - input_datetime.riscaldamento_fine_notte
+- trigger: time_pattern
+  minutes: /15
+actions:
+- repeat:
+    for_each: '{{ zone }}'
+    sequence:
+    - variables:
+        z: '{{ repeat.item }}'
+        stanze: '{{ z.stanze if z.condizionatore else z.stanze | reject(''in'', stanze_coperte) | list }}'
+        temp: '{{ stanze | map(''states'') | select(''is_number'') | map(''float'') | list }}'
+        minima: '{{ temp | min if temp else none }}'
+        senza_temp: |-
+          {# Per i condizionatori IR un sensore uscito da meno di 30 minuti non fa spegnere:
+             l'Echo Plus va spesso in unavailable per pochi minuti #}
+          {% set recenti = expand(stanze) | selectattr('last_changed', 'gt', now() - timedelta(minutes=30)) | list | count %}
+          {{ temp | count == 0 and (not z.get('ir', false) or recenti == 0) }}
+        stato: '{{ states(z.clima) }}'
+        acceso: '{{ stato == ''heat'' if z.condizionatore else stato not in [''off'', ''unavailable'', ''unknown''] }}'
+        spento: '{{ stato == ''off'' }}'
+        override: '{{ states(z.timer) in [''active'', ''paused''] }}'
+        vietato: '{{ z.condizionatore and casa_vuota }}'
+        setpoint_cond: '{{ states(z.setpoint) | float(22 if z.ir else 24) | int if z.condizionatore else none }}'
+    - choose:
+      - alias: Spegni
+        conditions:
+        - '{{ not override and acceso }}'
+        - '{{ vietato or senza_temp or (minima is not none and minima >= soglia + isteresi) }}'
+        sequence:
+        - action: climate.turn_off
+          target:
+            entity_id: '{{ z.clima }}'
+        - parallel:
+          - action: notify.mobile_app_s25_di_gluca
+            data:
+              message: '{{ z.nome }} spenta (minima {{ minima }}°, spegne a {{ soglia + isteresi }}°)'
+          - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+            data:
+              message: '{{ z.nome }} spenta (minima {{ minima }}°, spegne a {{ soglia + isteresi }}°)'
+      - alias: 'Caldaia accesa: aggiorna il setpoint (cambio giorno/notte o parametri)'
+        conditions:
+        - '{{ not z.condizionatore and not override and acceso }}'
+        - '{{ (state_attr(z.clima, ''temperature'') | float(0)) != (setpoint_caldaia | float) }}'
+        sequence:
+        - action: climate.set_temperature
+          target:
+            entity_id: '{{ z.clima }}'
+          data:
+            temperature: '{{ setpoint_caldaia }}'
+      - alias: Accendi
+        conditions:
+        - '{{ not override and spento and not vietato and temp | count > 0 }}'
+        - '{{ minima < soglia }}'
+        sequence:
+        - alias: 'Segno l''ora: l''override non la scambia per un''accensione manuale'
+          action: input_datetime.set_datetime
+          target:
+            entity_id: '{{ z.ultima_auto }}'
+          data:
+            timestamp: '{{ now().timestamp() }}'
+        - if: '{{ z.condizionatore }}'
+          then:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: '{{ z.clima }}'
+            data:
+              hvac_mode: heat
+          - action: climate.set_temperature
+            target:
+              entity_id: '{{ z.clima }}'
+            data:
+              temperature: '{{ setpoint_cond }}'
+          else:
+          - action: climate.turn_on
+            target:
+              entity_id: '{{ z.clima }}'
+          - action: climate.set_temperature
+            target:
+              entity_id: '{{ z.clima }}'
+            data:
+              temperature: '{{ setpoint_caldaia }}'
+        - parallel:
+          - action: notify.mobile_app_s25_di_gluca
+            data:
+              message: '{{ z.nome }} accesa (minima {{ minima }}°, si spegne a {{ soglia + isteresi }}°)'
+          - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+            data:
+              message: '{{ z.nome }} accesa (minima {{ minima }}°, si spegne a {{ soglia + isteresi }}°)'
 variables:
   zone:
-    - nome: Caldaia
-      clima: climate.termostato
-      stanze: >-
-        {{ state_attr('sensor.temperatura_minima_interna', 'entity_id')
-           | reject('eq', 'sensor.sensore_camera_di_gioele_temperatura') | list }}
-      timer: timer.override_caldaia
-      ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_caldaia
-      condizionatore: false
-    - nome: Pompa di calore soggiorno
-      clima: climate.condizionatore_salotto_de_ddhfaaae_climate
-      stanze: [sensor.sensore_salotto_temperatura_2]
-      timer: timer.override_pompa_di_calore
-      ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_pompa
-      condizionatore: true
-  casa_vuota: "{{ is_state('sensor.qualcuno_in_casa', 'Away') }}"
-  notte: "{{ 1 <= now().hour < 6 }}"
-  soglia: >-
+  - nome: Caldaia
+    clima: climate.termostato
+    stanze: |-
+      {{ state_attr('sensor.temperatura_minima_interna', 'entity_id')
+         | reject('eq', 'sensor.sensore_camera_di_gioele_temperatura') | list }}
+    timer: timer.override_caldaia
+    ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_caldaia
+    condizionatore: false
+  - nome: Pompa di calore soggiorno
+    clima: climate.condizionatore_salotto_de_ddhfaaae_climate
+    stanze:
+    - sensor.sensore_salotto_temperatura_2
+    timer: timer.override_pompa_di_calore
+    ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_pompa
+    condizionatore: true
+    ir: false
+    setpoint: input_number.riscaldamento_setpoint_pompa
+  - nome: Condizionatore studio
+    clima: climate.condizionatore_studio
+    stanze: |-
+      {# Studio e camera da letto sono un unico ambiente: se l'Echo Plus non risponde uso il sensore della camera #}
+      {{ ['sensor.echo_plus_temperature'] if states('sensor.echo_plus_temperature') | is_number
+         else ['sensor.sensore_camera_da_letto_temperatura_2'] }}
+    timer: timer.override_condizionatore_studio
+    ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_studio
+    condizionatore: true
+    ir: true
+    setpoint: input_number.riscaldamento_setpoint_condizionatori
+  - nome: Condizionatore cameretta
+    clima: climate.condizionatore_cameretta
+    stanze:
+    - sensor.sensore_cameretta_temperatura_2
+    timer: timer.override_condizionatore_cameretta
+    ultima_auto: input_datetime.riscaldamento_ultima_accensione_automatica_cameretta
+    condizionatore: true
+    ir: true
+    setpoint: input_number.riscaldamento_setpoint_condizionatori
+  casa_vuota: '{{ is_state(''sensor.qualcuno_in_casa'', ''Away'') }}'
+  notte: |-
+    {% set i = states('input_datetime.riscaldamento_inizio_notte') %}
+    {% set f = states('input_datetime.riscaldamento_fine_notte') %}
+    {% set i = i if i | length == 8 else '01:00:00' %}
+    {% set f = f if f | length == 8 else '06:00:00' %}
+    {% set o = now().strftime('%H:%M:%S') %}
+    {{ (i <= o < f) if i <= f else (o >= i or o < f) }}
+  soglia: |-
     {{ states('input_number.riscaldamento_minima_notte') | float(15) if notte or casa_vuota
        else states('input_number.riscaldamento_temperatura_minima') | float(19) }}
-  isteresi: >-
+  isteresi: |-
     {{ states('input_number.riscaldamento_isteresi_notte') | float(0.5) if notte or casa_vuota
        else states('input_number.riscaldamento_isteresi') | float(0.2) }}
-  setpoint_caldaia: "{{ (soglia + isteresi + 4) | round(0) | int }}"   # termostato Tuya: minima + isteresi + 4 (step 1°)
-  setpoint_pompa: "{{ states('input_number.riscaldamento_setpoint_pompa') | float(24) | int }}"
-  stanze_coperte: >-
+  setpoint_caldaia: '{{ (soglia + isteresi + 4) | round(0) | int }}'
+  stanze_coperte: |-
+    {# Stanze scaldate da un condizionatore: la caldaia non le guarda (a casa vuota guarda tutto).
+       Per i condizionatori a infrarossi (studio, cameretta) HA non sa se il comando è arrivato:
+       se la stanza resta più di 1° sotto la soglia torna anche alla caldaia. #}
     {% set ns = namespace(l=[]) %}
     {% if not casa_vuota %}
     {% for c in zone if c.condizionatore and states(c.clima) not in ['unavailable', 'unknown'] %}
-    {% set ns.l = ns.l + c.stanze %}
+    {% for s in c.stanze if not c.ir or states(s) | float(-99) >= soglia - 1 %}
+    {% set ns.l = ns.l + [s] %}
+    {% endfor %}
     {% endfor %}
     {% endif %}
     {{ ns.l }}
-actions:
-  - repeat:
-      for_each: "{{ zone }}"
-      sequence:
-        - variables:
-            z: "{{ repeat.item }}"
-            stanze: "{{ z.stanze if z.condizionatore else z.stanze | reject('in', stanze_coperte) | list }}"
-            temp: "{{ stanze | map('states') | select('is_number') | map('float') | list }}"
-            minima: "{{ temp | min if temp else none }}"
-            stato: "{{ states(z.clima) }}"
-            acceso: "{{ stato == 'heat' if z.condizionatore else stato not in ['off', 'unavailable', 'unknown'] }}"
-            spento: "{{ stato == 'off' }}"
-            override: "{{ states(z.timer) in ['active', 'paused'] }}"
-            vietato: "{{ z.condizionatore and casa_vuota }}"
-        - choose:
-            - alias: Spegni
-              conditions:
-                - "{{ not override and acceso }}"
-                - "{{ vietato or temp | count == 0 or minima >= soglia + isteresi }}"
-              sequence:
-                - action: climate.turn_off
-                  target:
-                    entity_id: "{{ z.clima }}"
-                - parallel:
-                    - action: notify.mobile_app_s25_di_gluca
-                      data:
-                        message: "{{ z.nome }} spenta (minima {{ minima }}°, spegne a {{ soglia + isteresi }}°)"
-                    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
-                      data:
-                        message: "{{ z.nome }} spenta (minima {{ minima }}°, spegne a {{ soglia + isteresi }}°)"
-            - alias: "Caldaia accesa: aggiorna il setpoint (cambio giorno/notte o parametri)"
-              conditions:
-                - "{{ not z.condizionatore and not override and acceso }}"
-                - "{{ (state_attr(z.clima, 'temperature') | float(0)) != (setpoint_caldaia | float) }}"
-              sequence:
-                - action: climate.set_temperature
-                  target:
-                    entity_id: "{{ z.clima }}"
-                  data:
-                    temperature: "{{ setpoint_caldaia }}"
-            - alias: Accendi
-              conditions:
-                - "{{ not override and spento and not vietato and temp | count > 0 }}"
-                - "{{ minima < soglia }}"
-              sequence:
-                - alias: "Segno l'ora: l'override non la scambia per un'accensione manuale"
-                  action: input_datetime.set_datetime
-                  target:
-                    entity_id: "{{ z.ultima_auto }}"
-                  data:
-                    timestamp: "{{ now().timestamp() }}"
-                - if: "{{ z.condizionatore }}"
-                  then:
-                    - action: climate.set_hvac_mode
-                      target:
-                        entity_id: "{{ z.clima }}"
-                      data:
-                        hvac_mode: heat
-                    - action: climate.set_temperature
-                      target:
-                        entity_id: "{{ z.clima }}"
-                      data:
-                        temperature: "{{ setpoint_pompa }}"
-                  else:
-                    - action: climate.turn_on
-                      target:
-                        entity_id: "{{ z.clima }}"
-                    - action: climate.set_temperature
-                      target:
-                        entity_id: "{{ z.clima }}"
-                      data:
-                        temperature: "{{ setpoint_caldaia }}"
-                - parallel:
-                    - action: notify.mobile_app_s25_di_gluca
-                      data:
-                        message: "{{ z.nome }} accesa (minima {{ minima }}°, si spegne a {{ soglia + isteresi }}°)"
-                    - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
-                      data:
-                        message: "{{ z.nome }} accesa (minima {{ minima }}°, si spegne a {{ soglia + isteresi }}°)"
 mode: queued
 max: 3

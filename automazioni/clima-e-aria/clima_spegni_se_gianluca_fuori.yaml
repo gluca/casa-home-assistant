@@ -1,0 +1,65 @@
+# Clima – Spegne caldaia e condizionatori se si accendono a casa vuota
+
+id: clima_spegni_se_gianluca_fuori
+alias: Clima – Spegne caldaia e condizionatori se si accendono a casa vuota
+description: Se la caldaia o un condizionatore (soggiorno, studio, cameretta) restano accesi 1 minuto mentre la casa è vuota
+  da almeno 5 minuti (sensor.qualcuno_in_casa Away), li spegne e avvisa, in qualsiasi modo siano stati accesi. Unica eccezione
+  l'antigelo della caldaia acceso dall'automazione del riscaldamento.
+triggers:
+- trigger: state
+  entity_id:
+  - climate.termostato
+  - climate.condizionatore_salotto_de_ddhfaaae_climate
+  - climate.condizionatore_studio
+  - climate.condizionatore_cameretta
+  not_to:
+  - 'off'
+  - unavailable
+  - unknown
+  for:
+    minutes: 1
+  id: acceso
+conditions:
+- alias: Casa vuota da almeno 5 minuti
+  condition: state
+  entity_id: sensor.qualcuno_in_casa
+  state: Away
+  for:
+    minutes: 5
+actions:
+- repeat:
+    for_each: '{{ [trigger.entity_id] }}'
+    sequence:
+    - variables:
+        caldaia: '{{ repeat.item == ''climate.termostato'' }}'
+        nome: '{{ {''climate.termostato'': ''Caldaia'', ''climate.condizionatore_studio'': ''Condizionatore studio'', ''climate.condizionatore_cameretta'':
+          ''Condizionatore cameretta''}.get(repeat.item, ''Condizionatore soggiorno'') }}'
+        spento: '{{ ''spenta'' if caldaia else ''spento'' }}'
+        antigelo: '{{ caldaia and minima < soglia_antigelo and states(''timer.override_caldaia'') not in [''active'', ''paused'']
+          }}'
+    - if:
+      - condition: template
+        value_template: '{{ states(repeat.item) not in [''off'', ''unavailable'', ''unknown''] and not antigelo }}'
+      then:
+      - action: climate.turn_off
+        target:
+          entity_id: '{{ repeat.item }}'
+      - parallel:
+        - action: notify.mobile_app_s25_di_gluca
+          data:
+            title: '{{ nome }} {{ spento }}'
+            message: '{{ nome }} era {{ ''accesa'' if caldaia else ''acceso'' }} a casa vuota: l''ho {{ spento }} ({{ now().strftime(''%H:%M'')
+              }}).'
+        - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+          data:
+            title: '{{ nome }} {{ spento }}'
+            message: '{{ nome }} era {{ ''accesa'' if caldaia else ''acceso'' }} a casa vuota: l''ho {{ spento }} ({{ now().strftime(''%H:%M'')
+              }}).'
+mode: queued
+max: 5
+variables:
+  temperature: '{{ state_attr(''sensor.temperatura_minima_interna'', ''entity_id'') | reject(''eq'', ''sensor.sensore_camera_di_gioele_temperatura'')
+    | map(''states'') | select(''is_number'') | map(''float'') | list }}'
+  minima: '{{ temperature | min if temperature else 99 }}'
+  soglia_antigelo: '{{ states(''input_number.riscaldamento_minima_notte'') | float(15) + states(''input_number.riscaldamento_isteresi_notte'')
+    | float(1) }}'
