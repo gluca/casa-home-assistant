@@ -9,9 +9,9 @@ garage-open car-garage warehouse garage-duotone garage-door-rounded building-war
 garage-lock garage warehouse garage-duotone garage-rounded building-warehouse
 car-enter direction-turn-left right-to-bracket sign-in-duotone login-rounded login-2
 car-exit direction-turn-right right-from-bracket sign-out-duotone logout-rounded logout-2
-radiator heater temperature-arrow-up thermometer-hot-duotone heat-rounded flame
+radiator heater temperature-arrow-up thermometer-hot-duotone mode-heat-rounded flame
 thermostat heat temperature-half thermometer-duotone thermostat-rounded temperature
-thermometer celsius temperature-half thermometer-simple-duotone device-thermostat-rounded temperature
+thermometer celsius temperature-half thermometer-simple-duotone thermostat-rounded temperature
 humidity droplet droplet drop-half-duotone humidity-percentage-rounded droplet-half-2
 robot automation robot robot-duotone smart-toy-rounded robot
 lightbulb lightbulb lightbulb lightbulb-duotone lightbulb-rounded bulb
