@@ -1,6 +1,6 @@
 name: "Inverter capanno SRNE (locale)"
 slug: inverter_capanno_srne
-version: "0.1.4"
+version: "0.1.8"
 description: "Legge in locale (solo lettura, Modbus FC03) l'inverter SRNE/Eco-Worthy tramite il dongle WFBLE.DTU.PlugPro reindirizzato, pubblica su MQTT con discovery."
 arch:
   - amd64

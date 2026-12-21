@@ -19,7 +19,7 @@ e non si sottoscrive a topic di comando.
 6. Il dongle tiene due connessioni (18899 e 38899): l'add-on ne usa una e tiene l'altra aperta come riserva (dalla 0.1.4; chiuderla lo faceva riconnettere ogni 13 s). La disponibilità
    va a `offline` solo dopo 180 s senza dongle.
 
-MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto). Nessun segreto nel codice.
+MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto) lette dal socket unix `SUPERVISOR_SOCKET` (dalla 0.1.5: la chiamata TCP a http://supervisor è deprecata). Nessun segreto nel codice.
 
 ## Registri letti (FC03, indirizzi esadecimali)
 | Blocco | Contenuto |
@@ -30,6 +30,7 @@ MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto
 | 0x0210 ×19 | stato macchina, rete V/Hz, uscita V/Hz, carico W/VA/%, corrente carica da rete, temperature DC-DC/DC-AC/trasformatore |
 | 0x0204 ×4 | codici guasto correnti |
 | 0xF02D ×4 | Ah caricati/scaricati oggi, PV kWh oggi, carico kWh oggi (0,1 kWh) |
+| 0xF03C ×2 | Ah caricati in batteria da rete oggi, kWh del carico presi da rete oggi |
 | 0xF038 ×4 | PV kWh totale, carico kWh totale (32 bit, 0,1 kWh) |
 
 Nota: leggere 0x0100 ×18 in un colpo dà eccezione "illegal data address" su questo modello: usare i blocchi sopra.
@@ -47,3 +48,9 @@ L'immagine non usa s6 (`ENTRYPOINT []`) così il processo riceve `SUPERVISOR_TOK
 ## Rollback
 Comandi in fondo a `regole-mikrotik.rsc`: tolte le regole il dongle torna da solo al cloud e l'app SmartESS riprende.
 Add-on: `ha apps uninstall local_inverter_capanno_srne`, poi eliminare il dispositivo MQTT "Inverter capanno".
+
+## Note versioni
+- 0.1.6: i contatori di energia non possono calare per una lettura sbagliata (un calo vale solo se confermato da 3 letture).
+  Il 21/12 alle 05:04 UTC una lettura a 0 aveva fatto contare a HA 1037 kWh di "produzione" e 4793 kWh di carico:
+  statistiche corrette con recorder/adjust_sum_statistics.
+- 0.1.7/0.1.8: contatori giornalieri da rete (0xF03C). 0xF04C (kWh caricati da rete) su questo modello vale sempre 0: tolto.
