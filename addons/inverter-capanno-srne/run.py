@@ -211,8 +211,14 @@ SENSORS = [
     ("batteria_ah_scarica_oggi", "Batteria Ah scaricati oggi", "Ah", None, "total_increasing", "mdi:battery-minus"),
     ("pv_energia_totale", "Pannelli energia totale", "kWh", "energy", "total_increasing", "mdi:solar-power"),
     ("carico_energia_totale", "Carico energia totale", "kWh", "energy", "total_increasing", None),
+    ("rete_carica_ah_oggi", "Rete: Ah caricati in batteria oggi", "Ah", None, "total_increasing", "mdi:transmission-tower-import"),
+    ("carico_da_rete_oggi", "Carico alimentato da rete oggi", "kWh", "energy", "total_increasing", "mdi:transmission-tower-export"),
     ("codici_guasto", "Codici guasto", None, None, None, "mdi:alert-circle-outline"),
 ]
+
+
+# sensori tolti (registro non supportato su questo modello): discovery svuotata
+REMOVED = ["rete_carica_kwh_oggi"]
 
 
 def publish_discovery(mq):
@@ -254,6 +260,8 @@ def publish_discovery(mq):
         "device": device,
     }
     mq.publish(f"{DISC_PREFIX}/binary_sensor/{PREFIX}/collegamento/config", bcfg, retain=True)
+    for key in REMOVED:
+        mq.publish(f"{DISC_PREFIX}/sensor/{PREFIX}/{key}/config", "", retain=True)
     log("discovery pubblicata:", len(SENSORS) + 1, "entità")
 
 
@@ -339,6 +347,10 @@ def poll_once(sess):
         d.update(batteria_ah_carica_oggi=day[0], batteria_ah_scarica_oggi=day[1],
                  pv_energia_oggi=day[2] / 10, carico_energia_oggi=day[3] / 10)
     time.sleep(0.3)
+    line = sess.read(0xF03C, 2)
+    if line:
+        d.update(rete_carica_ah_oggi=line[0], carico_da_rete_oggi=line[1] / 10)
+    time.sleep(0.3)
     tot = sess.read(0xF038, 4)
     if tot:
         pv_tot = ((tot[0] << 16) | tot[1]) / 10
@@ -355,8 +367,39 @@ def poll_once(sess):
 # ripubblica il valore precedente invece di lasciare il sensore vuoto.
 LAST = {}
 
+# contatori di energia (total_increasing): una lettura sbagliata che li porta
+# a un valore piu' basso (es. 0) farebbe contare a HA un "azzeramento" e poi
+# di nuovo tutto il totale. Un calo si accetta solo se confermato da 3 letture
+# consecutive (vale anche per l'azzeramento di mezzanotte dei contatori giornalieri).
+COUNTERS = ("pv_energia_totale", "carico_energia_totale", "pv_energia_oggi",
+            "carico_energia_oggi", "batteria_ah_carica_oggi", "batteria_ah_scarica_oggi",
+            "rete_carica_ah_oggi", "carico_da_rete_oggi")
+_drop_seen = {}
+
+
+def guard_counters(data):
+    for k in COUNTERS:
+        if k not in data or k not in LAST:
+            continue
+        new, old = data[k], LAST[k]
+        if new >= old:
+            _drop_seen.pop(k, None)
+            continue
+        n = _drop_seen.get(k, (None, 0))
+        n = (new, n[1] + 1) if n[0] == new else (new, 1)
+        _drop_seen[k] = n
+        if n[1] < 3:
+            log(f"{k}: calo sospetto {old} -> {new} ignorato ({n[1]}/3)")
+            data[k] = old
+        else:
+            log(f"{k}: calo {old} -> {new} confermato")
+            _drop_seen.pop(k, None)
+    # i totali non possono valere 0 se prima erano > 0
+    return data
+
 
 def merge_last(data):
+    data = guard_counters(dict(data))
     LAST.update({k: v for k, v in data.items() if v is not None})
     return dict(LAST)
 
