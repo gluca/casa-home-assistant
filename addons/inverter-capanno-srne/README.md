@@ -15,7 +15,8 @@ e non si sottoscrive a topic di comando.
    (stesso trasporto di [Local-Cloud-Bridge](https://github.com/samuelolteanu/Local-Cloud-Bridge-for-Anenji-Easun-MPP-Solar-Inverters), ma con la mappa registri SRNE).
 4. Ogni ~10 s legge i registri e pubblica su MQTT (`inverter_capanno/stato`) con discovery: dispositivo
    "Inverter capanno", area Capanno, 29 entità `sensor.capanno_inverter_capanno_*`.
-5. Il dongle chiude e riapre la connessione ogni 1-2 minuti: l'add-on passa alla nuova sessione; la disponibilità
+5. Se un blocco di lettura fallisce, ogni sensore mantiene l'ultimo valore valido (dalla 0.1.3).
+6. Il dongle chiude e riapre la connessione ogni 1-2 minuti: l'add-on passa alla nuova sessione; la disponibilità
    va a `offline` solo dopo 180 s senza dongle.
 
 MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto). Nessun segreto nel codice.

@@ -334,6 +334,16 @@ def poll_once(sess):
     return d
 
 
+# ultimo valore valido di ogni sensore: se un blocco di lettura fallisce si
+# ripubblica il valore precedente invece di lasciare il sensore vuoto.
+LAST = {}
+
+
+def merge_last(data):
+    LAST.update({k: v for k, v in data.items() if v is not None})
+    return dict(LAST)
+
+
 def main():
     opts = {"poll_seconds": 10, "slave_id": 1}
     try:
@@ -403,7 +413,7 @@ def main():
                         online_published = True
                     lost_since = None
                     failures = 0
-                    mq.publish(STATE_TOPIC, data)
+                    mq.publish(STATE_TOPIC, merge_last(data))
                 mq.keepalive()
                 time.sleep(int(opts["poll_seconds"]))
                 # connessioni nuove nel frattempo: quelle senza handshake (porta
