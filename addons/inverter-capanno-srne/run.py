@@ -15,7 +15,6 @@ import socket
 import struct
 import threading
 import time
-import urllib.request
 
 LISTEN_PORT = 18899
 OPTIONS_FILE = "/data/options.json"
@@ -125,13 +124,31 @@ class MiniMQTT:
 
 
 def mqtt_credentials():
+    """Credenziali MQTT dal Supervisor: socket unix (SUPERVISOR_SOCKET) se c'e',
+    altrimenti http://supervisor (TCP, deprecato)."""
+    import http.client
     token = os.environ.get("SUPERVISOR_TOKEN")
-    req = urllib.request.Request(
-        "http://supervisor/services/mqtt",
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    with urllib.request.urlopen(req, timeout=10) as r:
-        d = json.load(r)["data"]
+    headers = {"Authorization": f"Bearer {token}"}
+    sock_path = os.environ.get("SUPERVISOR_SOCKET")
+    if sock_path:
+        if sock_path.startswith("unix://"):
+            sock_path = sock_path[len("unix://"):]
+
+        class UnixHTTPConnection(http.client.HTTPConnection):
+            def connect(self):
+                self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                self.sock.settimeout(10)
+                self.sock.connect(sock_path)
+
+        c = UnixHTTPConnection("supervisor", timeout=10)
+    else:
+        c = http.client.HTTPConnection("supervisor", timeout=10)
+    c.request("GET", "/services/mqtt", headers=headers)
+    r = c.getresponse()
+    body = r.read()
+    if r.status != 200:
+        raise RuntimeError(f"Supervisor /services/mqtt: HTTP {r.status}")
+    d = json.loads(body)["data"]
     return d["host"], int(d["port"]), d.get("username"), d.get("password")
 
 

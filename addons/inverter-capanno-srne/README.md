@@ -19,7 +19,7 @@ e non si sottoscrive a topic di comando.
 6. Il dongle tiene due connessioni (18899 e 38899): l'add-on ne usa una e tiene l'altra aperta come riserva (dalla 0.1.4; chiuderla lo faceva riconnettere ogni 13 s). La disponibilità
    va a `offline` solo dopo 180 s senza dongle.
 
-MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto). Nessun segreto nel codice.
+MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto) lette dal socket unix `SUPERVISOR_SOCKET` (dalla 0.1.5: la chiamata TCP a http://supervisor è deprecata). Nessun segreto nel codice.
 
 ## Registri letti (FC03, indirizzi esadecimali)
 | Blocco | Contenuto |
