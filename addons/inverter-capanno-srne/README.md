@@ -16,7 +16,7 @@ e non si sottoscrive a topic di comando.
 4. Ogni ~10 s legge i registri e pubblica su MQTT (`inverter_capanno/stato`) con discovery: dispositivo
    "Inverter capanno", area Capanno, 29 entità `sensor.capanno_inverter_capanno_*`.
 5. Se un blocco di lettura fallisce, ogni sensore mantiene l'ultimo valore valido (dalla 0.1.3).
-6. Il dongle chiude e riapre la connessione ogni 1-2 minuti: l'add-on passa alla nuova sessione; la disponibilità
+6. Il dongle tiene due connessioni (18899 e 38899): l'add-on ne usa una e tiene l'altra aperta come riserva (dalla 0.1.4; chiuderla lo faceva riconnettere ogni 13 s). La disponibilità
    va a `offline` solo dopo 180 s senza dongle.
 
 MQTT: credenziali dal Supervisor (`services: mqtt:need`, broker add-on Mosquitto). Nessun segreto nel codice.

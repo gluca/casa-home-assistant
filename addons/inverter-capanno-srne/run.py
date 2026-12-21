@@ -375,28 +375,44 @@ def main():
     OFFLINE_AFTER = 180
     lost_since = None
     online_published = False
+    spare = None  # seconda connessione valida del dongle (es. porta 38899), tenuta aperta
+
+    def handshake(c):
+        try:
+            c.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+            c.settimeout(5)
+            c.sendall(b"AT+DTUPN?\r\n")
+            return c.recv(256).decode(errors="ignore").strip()
+        except OSError:
+            return ""
+
+    def close(c):
+        try:
+            c.close()
+        except OSError:
+            pass
+
     while True:
         mq.keepalive()
         if lost_since and online_published and time.time() - lost_since > OFFLINE_AFTER:
             mq.publish(AVAIL_TOPIC, "offline", retain=True)
             online_published = False
             log("dongle assente da piu' di", OFFLINE_AFTER, "s: entita' non disponibili")
-        try:
-            conn, addr = srv.accept()
-        except socket.timeout:
-            continue
-        conn.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
-        try:
-            conn.settimeout(5)
-            conn.sendall(b"AT+DTUPN?\r\n")
-            reply = conn.recv(256).decode(errors="ignore").strip()
-        except OSError:
-            reply = ""
-        if not reply:
-            log("connessione senza handshake da", addr, "(porta secondaria): chiusa")
-            conn.close()
-            continue
-        log("dongle collegato da", addr, "->", reply)
+        if spare:
+            conn, addr = spare
+            spare = None
+            log("uso la connessione di riserva da", addr)
+        else:
+            try:
+                conn, addr = srv.accept()
+            except socket.timeout:
+                continue
+            reply = handshake(conn)
+            if not reply:
+                log("connessione senza handshake da", addr, ": chiusa")
+                close(conn)
+                continue
+            log("dongle collegato da", addr, "->", reply)
         sess = DongleSession(conn, addr, int(opts["slave_id"]))
         failures = 0
         try:
@@ -404,6 +420,9 @@ def main():
                 data = poll_once(sess)
                 if data is None:
                     failures += 1
+                    if failures >= 3 and spare:
+                        log("letture fallite: passo alla connessione di riserva")
+                        break
                     if failures >= 6:
                         log("6 letture fallite, chiudo la sessione")
                         break
@@ -416,9 +435,9 @@ def main():
                     mq.publish(STATE_TOPIC, merge_last(data))
                 mq.keepalive()
                 time.sleep(int(opts["poll_seconds"]))
-                # connessioni nuove nel frattempo: quelle senza handshake (porta
-                # secondaria 38899) si chiudono; se il dongle si e' riconnesso
-                # davvero si passa alla nuova sessione.
+                # nuove connessioni: senza handshake si chiudono; se valide si tengono
+                # aperte come riserva (il dongle ne mantiene due, 18899 e 38899:
+                # chiuderne una lo fa solo riconnettere di continuo).
                 srv.settimeout(0.01)
                 try:
                     newc, newa = srv.accept()
@@ -427,31 +446,18 @@ def main():
                 finally:
                     srv.settimeout(5)
                 if newc:
-                    try:
-                        newc.settimeout(5)
-                        newc.sendall(b"AT+DTUPN?\r\n")
-                        r2 = newc.recv(256).decode(errors="ignore").strip()
-                    except OSError:
-                        r2 = ""
-                    if r2:
-                        log("il dongle si e' riconnesso da", newa, ": passo alla nuova sessione")
-                        try:
-                            conn.close()
-                        except OSError:
-                            pass
-                        conn = newc
-                        sess = DongleSession(newc, newa, int(opts["slave_id"]))
+                    if handshake(newc):
+                        if spare:
+                            close(spare[0])
+                        spare = (newc, newa)
+                        log("connessione di riserva dal dongle", newa)
                     else:
-                        newc.close()
+                        close(newc)
         except (OSError, ConnectionError) as e:
             log("sessione terminata:", e)
         finally:
-            try:
-                conn.close()
-            except OSError:
-                pass
-            lost_since = time.time()
-
+            close(conn)
+            lost_since = lost_since or time.time()
 
 if __name__ == "__main__":
     main()
