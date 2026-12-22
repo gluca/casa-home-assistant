@@ -1,11 +1,13 @@
 # Cameretta – Pannello NSPanel (Sonoff NSPanel, firmware NSPanel Easy v2026.12.0)
 # Automazione da blueprint, id nspanel_cameretta
+# Quando la luce passa dal modulo Zigbee al morsetto L1: in left_button_entity, entity01 e
+# home_custom_button01 mettere switch.cameretta_nspanel_cameretta_relay_1 e relay_1_local_fallback: true
 
 id: nspanel_cameretta
 alias: Cameretta – Pannello NSPanel
-description: 'NSPanel Sonoff della cameretta (firmware NSPanel Easy). Sinistro = relè 1 (luce su L1), anche senza HA. Destro
-  = condizionatore: acceso in caldo alla temperatura impostata per i condizionatori con override, seconda pressione spento.
-  Il relè 2 non è usato.'
+description: 'NSPanel Sonoff della cameretta (firmware NSPanel Easy). Sinistro = luce sul modulo Zigbee (provvisorio: relè
+  1 quando la luce passa su L1). Destro = condizionatore: acceso in caldo alla temperatura impostata per i condizionatori
+  con override, seconda pressione spento. Il relè 2 non è usato.'
 use_blueprint:
   path: edwardtfn/nspanel_easy_blueprint.yaml
   input:
@@ -15,9 +17,9 @@ use_blueprint:
     indoortemp: sensor.sensore_cameretta_temperatura_2
     home_value01: sensor.sensore_cameretta_umidita_2
     home_value01_icon: mdi:water-percent
-    left_button_entity: switch.cameretta_nspanel_cameretta_relay_1
+    left_button_entity: light.luce_cameretta_light
     left_button_name: Luce
-    relay_1_local_fallback: true
+    relay_1_local_fallback: false
     right_button_name: Clima
     right_button_state_entity: climate.condizionatore_cameretta
     right_button_click_custom_action:
@@ -53,7 +55,7 @@ use_blueprint:
     climate: climate.condizionatore_cameretta
     climate_chip_visibility: always
     button_page01_label: Cameretta
-    entity01: switch.cameretta_nspanel_cameretta_relay_1
+    entity01: light.luce_cameretta_light
     entity01_name: Luce
     entity01_icon: mdi:ceiling-light
     entity02: climate.condizionatore_cameretta
@@ -62,7 +64,7 @@ use_blueprint:
     entity03: media_player.echo_dot_jacopo
     entity03_name: Echo Dot
     entity03_icon: mdi:speaker
-    home_custom_button01: switch.cameretta_nspanel_cameretta_relay_1
+    home_custom_button01: light.luce_cameretta_light
     home_custom_button01_icon: mdi:ceiling-light
     home_custom_button01_name: Luce
     home_custom_button02: climate.condizionatore_cameretta
@@ -71,3 +73,6 @@ use_blueprint:
     home_custom_button03: media_player.echo_dot_jacopo
     home_custom_button03_icon: mdi:speaker
     home_custom_button03_name: Echo Dot
+    chip01: binary_sensor.batteria_scarica_sensore_cameretta  # helper: batteria sotto il 20%
+    chip01_icon: mdi:battery-alert
+    chip01_icon_color: [255, 0, 0]

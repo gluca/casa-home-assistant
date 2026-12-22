@@ -6,52 +6,65 @@ views:
   path: pannello
   type: panel
   cards:
-  - type: grid
-    columns: 2
-    square: false
+  - type: vertical-stack
     cards:
-    - type: tile
-      entity: switch.cameretta_nspanel_cameretta_relay_1
-      name: Luce
-      vertical: true
-      tap_action:
-        action: toggle
-      icon: andrsrxn:lightbulb
-    - type: tile
-      entity: climate.condizionatore_cameretta
-      name: Condizionatore
-      vertical: true
-      features:
-      - type: climate-hvac-modes
-        hvac_modes:
-        - 'off'
-        - heat
-        - cool
-        - dry
-        - fan_only
-      - type: target-temperature
-      icon: andrsrxn:heat
-    - type: tile
-      entity: sensor.sensore_cameretta_temperatura_2
-      name: Temperatura
-      icon: andrsrxn:celsius
-    - type: tile
-      entity: sensor.sensore_cameretta_umidita_2
-      name: Umidità
-      icon: andrsrxn:droplet
-    - type: tile
-      entity: media_player.echo_dot_jacopo
-      name: Echo Dot
-      vertical: true
-      features:
-      - type: media-player-playback
-      - type: media-player-volume-slider
-      icon: andrsrxn:speaker
-    - type: button
-      name: Assist
-      icon: andrsrxn:microphone
-      show_state: false
-      tap_action:
-        action: assist
-        pipeline_id: preferred
-        start_listening: true
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: binary_sensor.batteria_scarica_sensore_cameretta
+        state: 'on'
+      card:
+        type: tile
+        entity: sensor.sensore_cameretta_batteria_2
+        name: Cambia le batterie del sensore di temperatura
+        icon: andrsrxn:battery-warning
+        color: red
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.luce_cameretta_light
+        name: Luce
+        vertical: true
+        tap_action:
+          action: toggle
+        icon: andrsrxn:lightbulb
+      - type: tile
+        entity: climate.condizionatore_cameretta
+        name: Condizionatore
+        vertical: true
+        features:
+        - type: climate-hvac-modes
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        icon: andrsrxn:heat
+      - type: tile
+        entity: sensor.sensore_cameretta_temperatura_2
+        name: Temperatura
+        icon: andrsrxn:celsius
+      - type: tile
+        entity: sensor.sensore_cameretta_umidita_2
+        name: Umidità
+        icon: andrsrxn:droplet
+      - type: tile
+        entity: media_player.echo_dot_jacopo
+        name: Echo Dot
+        vertical: true
+        features:
+        - type: media-player-playback
+        - type: media-player-volume-slider
+        icon: andrsrxn:speaker
+      - type: button
+        name: Assist
+        icon: andrsrxn:microphone
+        show_state: false
+        tap_action:
+          action: assist
+          pipeline_id: preferred
+          start_listening: true
