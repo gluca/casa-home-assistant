@@ -1,0 +1,78 @@
+# Cameretta – Pannello NSPanel (Sonoff NSPanel, firmware NSPanel Easy v2026.12.0)
+# Automazione da blueprint, id nspanel_cameretta
+# Quando la luce passa dal modulo Zigbee al morsetto L1: in left_button_entity, entity01 e
+# home_custom_button01 mettere switch.cameretta_nspanel_cameretta_relay_1 e relay_1_local_fallback: true
+
+id: nspanel_cameretta
+alias: Cameretta – Pannello NSPanel
+description: 'NSPanel Sonoff della cameretta (firmware NSPanel Easy). Sinistro = luce sul modulo Zigbee (provvisorio: relè
+  1 quando la luce passa su L1). Destro = condizionatore: acceso in caldo alla temperatura impostata per i condizionatori
+  con override, seconda pressione spento. Il relè 2 non è usato.'
+use_blueprint:
+  path: edwardtfn/nspanel_easy_blueprint.yaml
+  input:
+    nspanel_name: 37a962e4c0f35209d95677185a7128ee
+    decimal_separator: ','
+    weather_entity: weather.casa
+    indoortemp: sensor.sensore_cameretta_temperatura_2
+    home_value01: sensor.sensore_cameretta_umidita_2
+    home_value01_icon: mdi:water-percent
+    left_button_entity: light.luce_cameretta_light
+    left_button_name: Luce
+    relay_1_local_fallback: false
+    right_button_name: Clima
+    right_button_state_entity: climate.condizionatore_cameretta
+    right_button_click_custom_action:
+    - choose:
+      - alias: 'Spento: override, poi caldo alla temperatura impostata'
+        conditions:
+        - condition: state
+          entity_id: climate.condizionatore_cameretta
+          state: 'off'
+        sequence:
+        - action: timer.start
+          target:
+            entity_id: timer.override_condizionatore_cameretta
+          data:
+            duration: '{{ (states(''input_number.riscaldamento_durata_override'') | float(3) * 3600) | int }}'
+        - action: climate.set_hvac_mode
+          target:
+            entity_id: climate.condizionatore_cameretta
+          data:
+            hvac_mode: heat
+        - action: climate.set_temperature
+          target:
+            entity_id: climate.condizionatore_cameretta
+          data:
+            temperature: '{{ states(''input_number.riscaldamento_setpoint_condizionatori'') | float(22) | int }}'
+      - alias: 'Acceso: spegni'
+        conditions:
+        - '{{ states(''climate.condizionatore_cameretta'') not in [''off'', ''unavailable'', ''unknown''] }}'
+        sequence:
+        - action: climate.turn_off
+          target:
+            entity_id: climate.condizionatore_cameretta
+    climate: climate.condizionatore_cameretta
+    climate_chip_visibility: always
+    button_page01_label: Cameretta
+    entity01: light.luce_cameretta_light
+    entity01_name: Luce
+    entity01_icon: mdi:ceiling-light
+    entity02: climate.condizionatore_cameretta
+    entity02_name: Clima
+    entity02_icon: mdi:air-conditioner
+    entity03: media_player.echo_dot_jacopo
+    entity03_name: Echo Dot
+    entity03_icon: mdi:speaker
+    home_custom_button01: light.luce_cameretta_light
+    home_custom_button01_icon: mdi:ceiling-light
+    home_custom_button01_name: Luce
+    home_custom_button02: climate.condizionatore_cameretta
+    home_custom_button02_icon: mdi:air-conditioner
+    home_custom_button02_name: Condizionatore
+    home_custom_button03: media_player.echo_dot_jacopo
+    home_custom_button03_icon: mdi:speaker
+    home_custom_button03_name: Echo Dot
+    chip01: binary_sensor.batteria_scarica_sensore_cameretta  # helper: batteria sotto il 20%
+    chip01_icon: mdi:battery-alert
+    chip01_icon_color: [255, 0, 0]
