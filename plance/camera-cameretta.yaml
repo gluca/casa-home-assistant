@@ -52,19 +52,11 @@ views:
         entity: sensor.sensore_cameretta_umidita_2
         name: Umidità
         icon: andrsrxn:droplet
-      - type: tile
-        entity: media_player.echo_dot_jacopo
-        name: Echo Dot
-        vertical: true
-        features:
-        - type: media-player-playback
-        - type: media-player-volume-slider
-        icon: andrsrxn:speaker
-      - type: button
-        name: Assist
-        icon: andrsrxn:microphone
-        show_state: false
-        tap_action:
-          action: assist
-          pipeline_id: preferred
-          start_listening: true
+    - type: tile
+      entity: media_player.echo_dot_jacopo
+      name: Echo Dot
+      vertical: true
+      features:
+      - type: media-player-playback
+      - type: media-player-volume-slider
+      icon: andrsrxn:speaker
