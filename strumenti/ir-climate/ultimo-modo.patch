@@ -1,0 +1,53 @@
+--- a/custom_components/ir_climate/climate.py
++++ b/custom_components/ir_climate/climate.py
+@@ -28,7 +28,7 @@
+ from homeassistant.helpers.device_registry import DeviceInfo
+ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+ from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+-from homeassistant.helpers.restore_state import RestoreEntity
++from homeassistant.helpers.restore_state import RestoredExtraData, RestoreEntity
+ 
+ from . import IrClimateConfigEntry
+ from .command import IrCommand
+@@ -42,6 +42,7 @@
+ 
+ _LOGGER = logging.getLogger(__name__)
+ PARALLEL_UPDATES = 1
++ATTR_LAST_MODE = "last_mode"  # local patch: mode used by turn_on, kept across restarts
+ 
+ _HA_TO_MODE = {
+     HVACMode.COOL: "cool",
+@@ -140,6 +141,15 @@
+             return None
+ 
+     @property
++    def extra_state_attributes(self) -> dict[str, Any]:
++        return {ATTR_LAST_MODE: self._runtime.ac_state.mode}
++
++    @property
++    def extra_restore_state_data(self) -> RestoredExtraData:
++        """Stored even while the entity is unavailable, unlike the attributes."""
++        return RestoredExtraData({ATTR_LAST_MODE: self._runtime.ac_state.mode})
++
++    @property
+     def _powered(self) -> bool:
+         return self._runtime.ac_state.power
+ 
+@@ -181,7 +191,16 @@
+         self._runtime.ifollow_changed = self._async_ifollow_changed
+         self.async_on_remove(self._clear_ifollow_hooks)
+ 
+-        if (last := await self.async_get_last_state()) is not None and last.state not in (
++        last = await self.async_get_last_state()
++        extra = await self.async_get_last_extra_data()
++        mode = (extra.as_dict() if extra else {}).get(ATTR_LAST_MODE)
++        if mode is None and last is not None:
++            mode = last.attributes.get(ATTR_LAST_MODE)
++        if mode in self._spec.modes:
++            self._runtime.ac_state = replace(self._runtime.ac_state, mode=mode)
++            self._sync_attrs()
++
++        if last is not None and last.state not in (
+             STATE_UNAVAILABLE,
+             STATE_UNKNOWN,
+         ):

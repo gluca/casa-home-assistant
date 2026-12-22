@@ -8,7 +8,8 @@ description: 'Un solo impianto. Ogni apparecchio si accende quando la minima del
   casa vuota). Caldaia: tutta la casa tranne la camera di Gioele e le stanze con un condizionatore funzionante. Condizionatori:
   soggiorno (TCL), studio (Echo Plus, o sensore della camera da letto se l''Echo non risponde) e cameretta, spenti a casa
   vuota. Studio e cameretta sono a infrarossi: se la loro stanza resta più di 1° sotto la soglia la caldaia la considera di
-  nuovo. Ogni apparecchio è sospeso mentre il suo timer di override manuale è attivo.'
+  nuovo. Ogni apparecchio è sospeso mentre il suo timer di override manuale è attivo. Nei primi
+  10 minuti dopo un avvio di HA non spegne un apparecchio finché manca il dato di una delle sue stanze.'
 triggers:
 - trigger: state
   entity_id:
@@ -62,9 +63,15 @@ actions:
         override: '{{ states(z.timer) in [''active'', ''paused''] }}'
         vietato: '{{ z.condizionatore and casa_vuota }}'
         setpoint_cond: '{{ states(z.setpoint) | float(22 if z.ir else 24) | int if z.condizionatore else none }}'
+        attesa_sensori: |-
+          {# All'avvio i sensori arrivano un po' alla volta: finché ne manca uno (al massimo 10 minuti)
+             la minima è parziale e non si spegne nulla #}
+          {% set attesi = z.get('attesi', stanze) %}
+          {{ avvio_recente and attesi | map('states') | select('is_number') | list | count < attesi | count }}
     - choose:
       - alias: Spegni
         conditions:
+        - '{{ not attesa_sensori }}'
         - '{{ not override and acceso }}'
         - '{{ vietato or senza_temp or (minima is not none and minima >= soglia + isteresi) }}'
         sequence:
@@ -157,6 +164,8 @@ variables:
     condizionatore: true
     ir: true
     setpoint: input_number.riscaldamento_setpoint_condizionatori
+    attesi:
+    - sensor.echo_plus_temperature
   - nome: Condizionatore cameretta
     clima: climate.condizionatore_cameretta
     stanze:
@@ -194,5 +203,9 @@ variables:
     {% endfor %}
     {% endif %}
     {{ ns.l }}
+  avvio_recente: |-
+    {# Primi 10 minuti da quando l'automazione è attiva (avvio di HA o ricarica) #}
+    {% set a = states[this.entity_id] %}
+    {{ a is not none and now() - a.last_changed < timedelta(minutes=10) }}
 mode: queued
 max: 3
