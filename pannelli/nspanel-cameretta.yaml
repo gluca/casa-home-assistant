@@ -1,12 +1,14 @@
 # Cameretta – Pannello NSPanel (Sonoff NSPanel, firmware NSPanel Easy v2026.12.0)
 # Automazione da blueprint, id nspanel_cameretta
-# Quando la luce passa dal modulo Zigbee al morsetto L1: in left_button_entity, entity01 e
-# home_custom_button01 mettere switch.cameretta_nspanel_cameretta_relay_1 e relay_1_local_fallback: true
+# Dal 22 dic 2026 la luce è sul morsetto L1 (relè 1). light.luce_cameretta_light è un helper "Mostra come luce"
+# (switch_as_x) su switch.cameretta_nspanel_cameretta_relay_1, nell'area Cameretta: serve una luce perché gli
+# spegnimenti all'uscita di casa agiscono sulle luci dell'area. La vecchia luce Zigbee è disattivata e si chiama
+# light.luce_cameretta_zigbee_vecchia.
 
 id: nspanel_cameretta
 alias: Cameretta – Pannello NSPanel
-description: 'NSPanel Sonoff della cameretta (firmware NSPanel Easy). Sinistro = luce sul modulo Zigbee (provvisorio: relè
-  1 quando la luce passa su L1). Destro = condizionatore: acceso in caldo alla temperatura impostata per i condizionatori
+description: 'NSPanel Sonoff della cameretta (firmware NSPanel Easy). Sinistro = luce collegata al relè 1
+  (L1) del pannello, anche senza HA o Wi-Fi. Destro = condizionatore: acceso in caldo alla temperatura impostata per i condizionatori
   con override, seconda pressione spento. Il relè 2 non è usato.'
 use_blueprint:
   path: edwardtfn/nspanel_easy_blueprint.yaml
@@ -19,7 +21,8 @@ use_blueprint:
     home_value01_icon: mdi:water-percent
     left_button_entity: light.luce_cameretta_light
     left_button_name: Luce
-    relay_1_local_fallback: false
+    relay_1_local_fallback: true
+    relay_1_entity: light.luce_cameretta_light
     right_button_name: Clima
     right_button_state_entity: climate.condizionatore_cameretta
     right_button_click_custom_action:
