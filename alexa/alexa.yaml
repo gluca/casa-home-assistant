@@ -53,6 +53,8 @@ smart_home:
       - light.luce_cameretta_light
       - switch.echo_dot_cameretta_ultrasound_motion # switch virtuale per routine
       - light.studio_2
+      - climate.condizionatore_cameretta            # (Hisense, IR)
+      - climate.condizionatore_studio               # (Hisense, IR)
 
       # --- Mansarda ---
       - light.plafoniera_mansarda                   # Camera di Gioele
@@ -136,6 +138,8 @@ smart_home:
       description: "Companion switch per cameretta"
       display_categories: SWITCH
     light.studio_2: {name: "Studio", display_categories: LIGHT}
+    climate.condizionatore_cameretta: { name: "Condizionatore Cameretta", display_categories: THERMOSTAT }
+    climate.condizionatore_studio: { name: "Condizionatore Studio", display_categories: THERMOSTAT }
 
     # Mansarda
     light.plafoniera_mansarda: {name: "Plafoniera Camera di Gioele", display_categories: LIGHT}
