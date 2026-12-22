@@ -103,7 +103,7 @@ smart_home:
     light.cucina_lato_tavolo: {name: "Cucina Lato Tavolo", display_categories: LIGHT}
     light.albero_di_natale_outlet: {name: "Albero di Natale", display_categories: LIGHT}
     climate.termostato: {name: "Termostato", display_categories: THERMOSTAT}
-    climate.condizionatore_salotto_de_ddhfaaae_climate: {name: "Condizionatore", display_categories: THERMOSTAT}
+    climate.condizionatore_salotto_de_ddhfaaae_climate: {name: "Condizionatore Salotto", display_categories: THERMOSTAT}
     climate.valvola_soggiorno: {name: "Valvola Soggiorno", display_categories: THERMOSTAT}
     climate.valvola_cucina: {name: "Valvola Cucina", display_categories: THERMOSTAT}
     vacuum.roborock_de_692409418_a75: {name: "Robot Aspirapolvere"}

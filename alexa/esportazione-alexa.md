@@ -16,7 +16,7 @@ Sono 55 entità in `filter.include_entities`. Nome Alexa è il nome impostato in
 | Cucina Lato Tavolo | `light.cucina_lato_tavolo` | light | – | switch_as_x | off |  |
 | Albero di Natale | `light.albero_di_natale_outlet` | light | Soggiorno | switch_as_x | on |  |
 | Termostato | `climate.termostato` | climate | Soggiorno | tuya | off |  |
-| Condizionatore | `climate.condizionatore_salotto_de_ddhfaaae_climate` | climate | Soggiorno | tcl_home_unofficial | off |  |
+| Condizionatore Salotto | `climate.condizionatore_salotto_de_ddhfaaae_climate` | climate | Soggiorno | tcl_home_unofficial | off |  |
 | Valvola Soggiorno | `climate.valvola_soggiorno` | climate | Soggiorno | meross_lan | off |  |
 | Valvola Cucina | `climate.valvola_cucina` | climate | Cucina | meross_lan | off |  |
 | Robot Aspirapolvere | `vacuum.roborock_de_692409418_a75` | vacuum | Soggiorno | xiaomi_home | unavailable |  |
