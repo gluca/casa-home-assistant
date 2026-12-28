@@ -1,0 +1,191 @@
+# Timbratura solo quando Gianluca tocca la notifica.
+# Lo script sul PC legge input_select.timbratura_richiesta, timbra una volta
+# e scrive l'esito in input_text.timbratura_esito. Serve anche l'integrazione
+# "Giorno lavorativo" (Workday, Italia): binary_sensor.workday_sensor.
+
+input_select:
+  timbratura_richiesta:
+    name: Timbratura richiesta
+    options: [nessuna, entrata, uscita]
+  timbratura_modalita:
+    name: Timbratura modalità di oggi
+    options: [da scegliere, In sede, Smartworking, Oggi no]
+
+input_text:
+  timbratura_esito:
+    name: Timbratura esito   # "ok: ..." oppure "errore: ..."
+    max: 255
+
+automation:
+  - id: lavoro_timbratura_chiedi
+    alias: Lavoro – Chiede la timbratura
+    description: Avviso alle 8:20 e alle 18:15, promemoria alle 8:43 e alle 18:43.
+    mode: queued
+    triggers:
+      - {trigger: time, at: "08:20:00", id: entrata}
+      - {trigger: time, at: "08:43:00", id: entrata_promemoria}
+      - {trigger: time, at: "18:15:00", id: uscita}
+      - {trigger: time, at: "18:43:00", id: uscita_promemoria}
+    conditions:
+      - {condition: state, entity_id: binary_sensor.workday_sensor, state: "on"}
+    actions:
+      - if: "{{ trigger.id == 'entrata' }}"
+        then:
+          - action: input_select.select_option
+            target: {entity_id: input_select.timbratura_modalita}
+            data: {option: da scegliere}
+      - if: "{{ trigger.id in ['entrata', 'uscita'] }}"
+        then:
+          - action: input_select.select_option
+            target: {entity_id: input_select.timbratura_richiesta}
+            data: {option: nessuna}
+          - action: input_text.set_value
+            target: {entity_id: input_text.timbratura_esito}
+            data: {value: in attesa}
+      # Il promemoria parte solo se non c'è ancora stata risposta.
+      - condition: template
+        value_template: >
+          {{ not is_state('input_select.timbratura_modalita', 'Oggi no')
+             and is_state('input_select.timbratura_richiesta', 'nessuna')
+             and is_state('input_text.timbratura_esito', 'in attesa') }}
+      - variables:
+          entrata: "{{ trigger.id.startswith('entrata') }}"
+          messaggio: >
+            {{ 'Inizi adesso? Tocca dove lavori oggi.' if entrata
+               else 'Hai finito? Tocca per timbrare l\'uscita.' }}
+          pulsanti: >
+            {{ [{'action': 'TIMBRA_IN_SEDE', 'title': 'In sede'},
+                {'action': 'TIMBRA_SMART', 'title': 'Smartworking'},
+                {'action': 'TIMBRA_OGGI_NO', 'title': 'Oggi no'}] if entrata
+               else [{'action': 'TIMBRA_USCITA_SEDE', 'title': 'Uscita, in sede'},
+                     {'action': 'TIMBRA_USCITA_SMART', 'title': 'Uscita, smart'},
+                     {'action': 'TIMBRA_NON_ORA', 'title': 'Non ora'}]
+                 if is_state('input_select.timbratura_modalita', 'da scegliere')
+               else [{'action': 'TIMBRA_USCITA', 'title': 'Timbra uscita'},
+                     {'action': 'TIMBRA_NON_ORA', 'title': 'Non ora'}] }}
+      - parallel:
+          - action: notify.mobile_app_s25_di_gluca
+            continue_on_error: true
+            data: &avviso
+              title: Timbratura
+              message: "{{ messaggio }}"
+              data: {tag: timbratura, actions: "{{ pulsanti }}"}
+          - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+            continue_on_error: true
+            data: *avviso
+
+  - id: lavoro_timbratura_risposta
+    alias: Lavoro – Riceve la risposta e chiede la timbratura al PC
+    mode: queued
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TIMBRA_IN_SEDE}
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TIMBRA_SMART}
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TIMBRA_OGGI_NO}
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TIMBRA_USCITA}
+      # Usati solo se al mattino la modalità non è stata scelta.
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TIMBRA_USCITA_SEDE}
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TIMBRA_USCITA_SMART}
+    conditions:
+      # Una sola risposta per volta, solo nella fascia giusta.
+      - {condition: state, entity_id: input_select.timbratura_richiesta, state: nessuna}
+      - {condition: state, entity_id: input_text.timbratura_esito, state: in attesa}
+      - condition: template
+        value_template: >
+          {% set ora = now().strftime('%H:%M') %}
+          {{ '18:15' <= ora < '18:50' if trigger.event.data.action.startswith('TIMBRA_USCITA')
+             else '08:20' <= ora < '08:50' }}
+    actions:
+      - variables:
+          azione: "{{ trigger.event.data.action }}"
+      - if: "{{ azione != 'TIMBRA_USCITA' }}"
+        then:
+          - action: input_select.select_option
+            target: {entity_id: input_select.timbratura_modalita}
+            data:
+              option: >
+                {{ {'TIMBRA_IN_SEDE': 'In sede', 'TIMBRA_SMART': 'Smartworking',
+                    'TIMBRA_USCITA_SEDE': 'In sede', 'TIMBRA_USCITA_SMART': 'Smartworking',
+                    'TIMBRA_OGGI_NO': 'Oggi no'}[azione] }}
+      - condition: template
+        value_template: "{{ azione != 'TIMBRA_OGGI_NO' }}"
+      - action: input_select.select_option
+        target: {entity_id: input_select.timbratura_richiesta}
+        data:
+          option: "{{ 'uscita' if azione.startswith('TIMBRA_USCITA') else 'entrata' }}"
+      # Aspetta l'esito scritto dal PC.
+      - wait_template: >
+          {{ states('input_text.timbratura_esito').startswith(('ok:', 'errore:')) }}
+        timeout: "00:05:00"
+        continue_on_timeout: true
+      - variables:
+          testo: >
+            {{ states('input_text.timbratura_esito') if wait.completed
+               else 'Il PC non ha risposto: controlla il portale prima di timbrare a mano.' }}
+      - if: "{{ not wait.completed }}"
+        then:
+          - action: input_text.set_value
+            target: {entity_id: input_text.timbratura_esito}
+            data: {value: "errore: il PC non ha risposto"}
+      # Richiesta chiusa: un PC che si riaccende dopo non trova nulla da timbrare.
+      - action: input_select.select_option
+        target: {entity_id: input_select.timbratura_richiesta}
+        data: {option: nessuna}
+      - parallel:
+          - action: notify.mobile_app_s25_di_gluca
+            continue_on_error: true
+            data: &esito
+              title: Timbratura
+              message: "{{ testo }}"
+              data: {tag: timbratura}
+          - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+            continue_on_error: true
+            data: *esito
+
+  - id: lavoro_timbratura_mancata
+    alias: Lavoro – Avvisa se manca la timbratura
+    mode: single
+    triggers:
+      - {trigger: time, at: "08:50:00"}
+      - {trigger: time, at: "18:50:00"}
+    conditions:
+      - {condition: state, entity_id: binary_sensor.workday_sensor, state: "on"}
+      - {condition: state, entity_id: input_select.timbratura_richiesta, state: nessuna}
+      - {condition: state, entity_id: input_text.timbratura_esito, state: in attesa}
+      - condition: template
+        value_template: "{{ not is_state('input_select.timbratura_modalita', 'Oggi no') }}"
+    actions:
+      - parallel:
+          - action: notify.mobile_app_s25_di_gluca
+            continue_on_error: true
+            data: &mancata
+              title: Timbratura non fatta
+              message: Nessuna risposta, non ho timbrato. Se serve, fallo dal portale.
+              data: {tag: timbratura}
+          - action: notify.mobile_app_pixel_9_pro_xl_di_gluca
+            continue_on_error: true
+            data: *mancata
+
+  - id: lavoro_timbratura_azzera
+    alias: Lavoro – Azzera la timbratura ogni notte
+    mode: single
+    triggers:
+      - {trigger: time, at: "00:05:00"}
+    actions:
+      - action: input_select.select_option
+        target: {entity_id: input_select.timbratura_modalita}
+        data: {option: da scegliere}
+      - action: input_select.select_option
+        target: {entity_id: input_select.timbratura_richiesta}
+        data: {option: nessuna}
