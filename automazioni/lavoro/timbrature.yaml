@@ -28,6 +28,9 @@ automation:
       - {trigger: time, at: "18:43:00", id: uscita_promemoria}
     conditions:
       - {condition: state, entity_id: binary_sensor.workday_sensor, state: "on"}
+      # Ferie: nessun avviso nei giorni segnati nel calendario "Ferie lavoro".
+      - condition: template
+        value_template: "{{ not is_state('calendar.ferie_lavoro', 'on') }}"
     actions:
       - if: "{{ trigger.id == 'entrata' }}"
         then:
@@ -98,6 +101,9 @@ automation:
         event_type: mobile_app_notification_action
         event_data: {action: TIMBRA_USCITA_SMART}
     conditions:
+      # Ferie: nessun avviso nei giorni segnati nel calendario "Ferie lavoro".
+      - condition: template
+        value_template: "{{ not is_state('calendar.ferie_lavoro', 'on') }}"
       # Una sola risposta per volta, solo nella fascia giusta.
       - {condition: state, entity_id: input_select.timbratura_richiesta, state: nessuna}
       - {condition: state, entity_id: input_text.timbratura_esito, state: in attesa}
@@ -161,6 +167,9 @@ automation:
       - {trigger: time, at: "18:50:00"}
     conditions:
       - {condition: state, entity_id: binary_sensor.workday_sensor, state: "on"}
+      # Ferie: nessun avviso nei giorni segnati nel calendario "Ferie lavoro".
+      - condition: template
+        value_template: "{{ not is_state('calendar.ferie_lavoro', 'on') }}"
       - {condition: state, entity_id: input_select.timbratura_richiesta, state: nessuna}
       - {condition: state, entity_id: input_text.timbratura_esito, state: in attesa}
       - condition: template
