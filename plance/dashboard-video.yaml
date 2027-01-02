@@ -18,6 +18,34 @@ views:
         live_provider: auto
         frigate:
           client_id: frigate_casa
+        ptz:
+          actions_left:
+            action: perform-action
+            perform_action: script.patiofcam_muovi
+            data:
+              direzione: sinistra
+          actions_right:
+            action: perform-action
+            perform_action: script.patiofcam_muovi
+            data:
+              direzione: destra
+          actions_up:
+            action: perform-action
+            perform_action: script.patiofcam_muovi
+            data:
+              direzione: su
+          actions_down:
+            action: perform-action
+            perform_action: script.patiofcam_muovi
+            data:
+              direzione: giu
+          r2c_delay_between_calls_seconds: 1
+          presets:
+            Posizione base:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.patiofcam_guardia_vai_a
       dimensions:
         aspect_ratio_mode: dynamic
       view:
@@ -27,6 +55,12 @@ views:
         style: popup
       grid_options:
         columns: full
+      live:
+        controls:
+          ptz:
+            mode: auto
+            hide_zoom: true
+            hide_type: true
   - type: grid
     cards:
     - type: heading
@@ -58,6 +92,28 @@ views:
         live_provider: auto
         frigate:
           client_id: frigate_casa
+        ptz:
+          actions_left:
+            action: perform-action
+            perform_action: cover.open_cover
+            target:
+              entity_id: cover.cam_capanno_move_left_right
+          actions_right:
+            action: perform-action
+            perform_action: cover.close_cover
+            target:
+              entity_id: cover.cam_capanno_move_left_right
+          actions_up:
+            action: perform-action
+            perform_action: cover.open_cover
+            target:
+              entity_id: cover.cam_capanno_move_up_down
+          actions_down:
+            action: perform-action
+            perform_action: cover.close_cover
+            target:
+              entity_id: cover.cam_capanno_move_up_down
+          r2c_delay_between_calls_seconds: 1
       dimensions:
         aspect_ratio_mode: dynamic
       view:
@@ -67,6 +123,12 @@ views:
         style: popup
       grid_options:
         columns: full
+      live:
+        controls:
+          ptz:
+            mode: auto
+            hide_zoom: true
+            hide_home: true
   visible:
   - user: 70b6a1872c5a478686a977c5f828bdab
   - user: 7ebf2993a6994694947f85add8c0c6ac
@@ -100,6 +162,10 @@ views:
         style: popup
       grid_options:
         columns: full
+      live:
+        controls:
+          ptz:
+            mode: 'off'
   visible:
   - user: 70b6a1872c5a478686a977c5f828bdab
   - user: 7ebf2993a6994694947f85add8c0c6ac

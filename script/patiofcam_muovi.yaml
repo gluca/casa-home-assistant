@@ -1,0 +1,35 @@
+# PatioFCam – Muovi
+# Entità: script.patiofcam_muovi
+
+alias: PatioFCam – Muovi
+mode: single
+max_exceeded: silent
+fields:
+  direzione:
+    required: true
+    selector:
+      select:
+        options:
+        - sinistra
+        - destra
+        - su
+        - giu
+sequence:
+- condition: template
+  value_template: '{{ direzione | default('''') in [''sinistra'',''destra'',''su'',''giu''] }}'
+- action: button.press
+  target:
+    entity_id: '{{ ''button.patiofcam_ptz_'' ~ direzione }}'
+  continue_on_error: true
+- delay:
+    milliseconds: 150
+- action: button.press
+  target:
+    entity_id: button.patiofcam_ptz_arresto
+  continue_on_error: true
+- delay:
+    milliseconds: 500
+- action: button.press
+  target:
+    entity_id: button.patiofcam_ptz_arresto
+  continue_on_error: true
